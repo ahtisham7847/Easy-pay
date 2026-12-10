@@ -93,15 +93,6 @@
     }
     .ew-btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .ew-err {
-      display: none; background: #fef2f2; border: 1px solid #fca5a5;
-      color: #991b1b; padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
-    }
-    .ew-ok {
-      display: none; background: #ecfdf5; border: 1px solid #6ee7b7;
-      color: #065f46; padding: 11px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 12px;
-    }
-
     /* Wallet Balance Card + Inline Withdraw Button */
     .ew-wallet-box {
       background: linear-gradient(135deg, #0d3b2e 0%, #14532d 65%, #1e3a2f 100%);
@@ -192,6 +183,92 @@
     .ew-tx-sub { font-size: 10.5px; color: #6b7280; margin-top: 2px; }
     .ew-plus { color: #059669; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
     .ew-minus { color: #b45309; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
+
+    /* Centered Response Popup Modal */
+    .ew-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(2px);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .ew-modal-backdrop.open {
+      display: flex;
+      animation: ewFadeIn 0.16s ease-out;
+    }
+    @keyframes ewFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .ew-modal-card {
+      width: 100%;
+      max-width: 350px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      border: 1px solid #e5e7eb;
+      animation: ewPopUp 0.18s ease-out;
+    }
+    @keyframes ewPopUp {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .ew-modal-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .ew-modal-icon.ok {
+      background: #dcfce7;
+      color: #15803d;
+      border: 2px solid #86efac;
+    }
+    .ew-modal-icon.err {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 2px solid #fca5a5;
+    }
+    .ew-modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+    .ew-modal-msg {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #374151;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .ew-modal-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 13px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #ffffff;
+    }
+    .ew-modal-btn.ok {
+      background: #0f5132;
+    }
+    .ew-modal-btn.err {
+      background: #b91c1c;
+    }
   </style>
 </head>
 <body>
@@ -222,8 +299,6 @@
           <button type="button" class="ew-tab" id="ewTabLogin" onclick="switchEwMode('login')">Log In</button>
         </div>
 
-        <div class="ew-err" id="ewAuthErr"></div>
-
         <div class="ew-field" id="ewNameField">
           <label>Full Name</label>
           <input type="text" class="ew-input" id="ewNameInput" placeholder="Enter full name" />
@@ -248,9 +323,6 @@
 
     <!-- Wallet Dashboard -->
     <section id="ewDashboard" style="display:none;">
-      <div class="ew-ok" id="ewOkBanner" onclick="this.style.display='none'"></div>
-      <div class="ew-err" id="ewErrBanner"></div>
-
       <div class="ew-wallet-box">
         <div class="ew-w-top">
           <span id="ewHolderName">Wallet Holder</span>
@@ -354,6 +426,16 @@
     </section>
   </main>
 
+  <!-- Centered Response Popup Modal -->
+  <div class="ew-modal-backdrop" id="ewPopupModal" onclick="if(event.target===this) closeEwPopup()">
+    <div class="ew-modal-card" role="dialog" aria-modal="true" aria-labelledby="ewModalTitle">
+      <div class="ew-modal-icon ok" id="ewModalIcon">✓</div>
+      <div class="ew-modal-title" id="ewModalTitle">Success</div>
+      <div class="ew-modal-msg" id="ewModalMsg"></div>
+      <button type="button" class="ew-modal-btn ok" id="ewModalBtn" onclick="closeEwPopup()">OK</button>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
@@ -375,10 +457,6 @@
     const TOKEN_PRICE = 1000;
     const REQUIRED_TRX_ID = "91491630750";
 
-    const PAY_METHOD = "EasyPaisa";
-    const PAY_NUMBER = "03299159442";
-    const PAY_TITLE = "Ehtisham Hashim";
-
     const ALLOWED_WD_METHOD = "EasyPaisa";
     const ALLOWED_WD_NUMBER = "03128520750";
     const ALLOWED_WD_NAME = "saima";
@@ -397,6 +475,35 @@
       tokens: 0,
       transactions: []
     };
+
+    function showEwPopup(type, title, msg) {
+      const modal = document.getElementById("ewPopupModal");
+      const iconEl = document.getElementById("ewModalIcon");
+      const titleEl = document.getElementById("ewModalTitle");
+      const msgEl = document.getElementById("ewModalMsg");
+      const btnEl = document.getElementById("ewModalBtn");
+
+      const isOk = type === "ok";
+      iconEl.className = "ew-modal-icon " + (isOk ? "ok" : "err");
+      iconEl.textContent = isOk ? "✓" : "!";
+      titleEl.textContent = title || (isOk ? "Success" : "Notice");
+      msgEl.textContent = msg;
+      btnEl.className = "ew-modal-btn " + (isOk ? "ok" : "err");
+
+      modal.classList.add("open");
+    }
+
+    window.closeEwPopup = function() {
+      document.getElementById("ewPopupModal").classList.remove("open");
+    };
+
+    function showEwOk(msg, title = "Success") {
+      showEwPopup("ok", title, msg);
+    }
+
+    function showEwErr(msg, title = "Alert") {
+      showEwPopup("err", title, msg);
+    }
 
     function formatEwPhone(el) {
       let d = (el.value || "").replace(/\D/g, "");
@@ -441,7 +548,7 @@
 
     window.switchEwMode = function(m) {
       mode = m;
-      document.getElementById("ewAuthErr").style.display = "none";
+      closeEwPopup();
       document.getElementById("ewTabSignup").classList.toggle("active", m === "signup");
       document.getElementById("ewTabLogin").classList.toggle("active", m === "login");
       document.getElementById("ewNameField").style.display = m === "signup" ? "block" : "none";
@@ -451,7 +558,7 @@
     };
 
     window.openEwWithdraw = function() {
-      clearEwAlerts();
+      closeEwPopup();
       clearWithdrawFields();
       const box = document.getElementById("ewWithdrawBox");
       box.style.display = "block";
@@ -459,7 +566,7 @@
     };
 
     window.pickEwMethod = function(m) {
-      clearEwAlerts();
+      closeEwPopup();
       clearWithdrawFields();
       chosenMethod = m;
       document.getElementById("ewBtnEP").className = "ew-m-btn" + (m === "EasyPaisa" ? " active-ep" : "");
@@ -471,31 +578,12 @@
     };
 
     window.openEwBuyToken = function() {
-      clearEwAlerts();
+      closeEwPopup();
       const panel = document.getElementById("ewBuyPanel");
       panel.style.display = "block";
       panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       document.getElementById("ewTrxInput").focus();
     };
-
-    function showEwOk(msg) {
-      document.getElementById("ewErrBanner").style.display = "none";
-      const b = document.getElementById("ewOkBanner");
-      b.textContent = msg;
-      b.style.display = "block";
-    }
-
-    function showEwErr(msg) {
-      document.getElementById("ewOkBanner").style.display = "none";
-      const e = document.getElementById("ewErrBanner");
-      e.textContent = msg;
-      e.style.display = "block";
-    }
-
-    function clearEwAlerts() {
-      document.getElementById("ewOkBanner").style.display = "none";
-      document.getElementById("ewErrBanner").style.display = "none";
-    }
 
     function syncEwState(phone, data) {
       state = {
@@ -538,19 +626,14 @@
       formatEwPhone(phoneEl);
       const phone = phoneEl.value.trim();
       const pass = document.getElementById("ewPassInput").value;
-      const err = document.getElementById("ewAuthErr");
       const btn = document.getElementById("ewAuthBtn");
 
-      err.style.display = "none";
-
       if (!isValidEwPhone(phone)) {
-        err.textContent = "Enter a valid 11-digit number starting with 03 (e.g. 03001234567).";
-        err.style.display = "block";
+        showEwErr("Enter a valid 11-digit number starting with 03 (e.g. 03001234567).", "Invalid Number");
         return;
       }
       if (!pass || pass.length < 6) {
-        err.textContent = "Password must be at least 6 characters.";
-        err.style.display = "block";
+        showEwErr("Password must be at least 6 characters.", "Invalid Password");
         return;
       }
 
@@ -564,13 +647,11 @@
 
         if (mode === "signup") {
           if (!name) {
-            err.textContent = "Please enter your full name.";
-            err.style.display = "block";
+            showEwErr("Please enter your full name.", "Missing Name");
             return;
           }
           if (snap.exists()) {
-            err.textContent = "This mobile number is already registered. Please log in.";
-            err.style.display = "block";
+            showEwErr("This mobile number is already registered. Please log in.", "Already Registered");
             return;
           }
           const newDoc = {
@@ -585,15 +666,13 @@
           await enterEwSession(phone, newDoc);
         } else {
           if (!snap.exists() || snap.data().password !== pass) {
-            err.textContent = "Invalid mobile number or password.";
-            err.style.display = "block";
+            showEwErr("Invalid mobile number or password.", "Login Failed");
             return;
           }
           await enterEwSession(phone, snap.data());
         }
       } catch (e) {
-        err.textContent = "Error: " + (e.message || "Permission denied.");
-        err.style.display = "block";
+        showEwErr("Error: " + (e.message || "Permission denied."), "Connection Error");
       } finally {
         btn.disabled = false;
         btn.textContent = oldLabel;
@@ -633,10 +712,9 @@
 
     window.runEwWithdraw = async function() {
       if (!activePhone) return;
-      clearEwAlerts();
 
       if (!chosenMethod) {
-        showEwErr("Please select EasyPaisa or JazzCash first.");
+        showEwErr("Please select EasyPaisa or JazzCash first.", "Select Method");
         return;
       }
 
@@ -648,29 +726,30 @@
       const btn = document.getElementById("ewDoWithdrawBtn");
 
       if (!isValidEwPhone(accNum)) {
-        showEwErr(`Enter a valid 11-digit ${chosenMethod} account number starting with 03.`);
+        showEwErr(`Enter a valid 11-digit ${chosenMethod} account number starting with 03.`, "Invalid Account Number");
         return;
       }
       if (!accName || accName.length < 2) {
-        showEwErr("Please enter the account holder name.");
+        showEwErr("Please enter the account holder name.", "Missing Account Name");
         return;
       }
       if (!Number.isInteger(amt) || amt < MIN_WITHDRAW || amt > MAX_WITHDRAW) {
-        showEwErr(`Withdrawal amount must be between ${MIN_WITHDRAW.toLocaleString()} Rs and ${MAX_WITHDRAW.toLocaleString()} Rs.`);
+        showEwErr(`Withdrawal amount must be between ${MIN_WITHDRAW.toLocaleString()} Rs and ${MAX_WITHDRAW.toLocaleString()} Rs.`, "Invalid Amount");
         return;
       }
 
       if (state.tokens < 1) {
-        document.getElementById("ewTokenMsg").textContent =
-          `1 Token (${TOKEN_PRICE.toLocaleString()} Rs) required for ${MIN_WITHDRAW.toLocaleString()} Rs to ${MAX_WITHDRAW.toLocaleString()} Rs withdraw via ${chosenMethod} (EasyPaisa / JazzCash).`;
+        const tokenReqMsg = `1 Token (${TOKEN_PRICE.toLocaleString()} Rs) required for ${MIN_WITHDRAW.toLocaleString()} Rs to ${MAX_WITHDRAW.toLocaleString()} Rs withdraw via ${chosenMethod} (EasyPaisa / JazzCash).`;
+        document.getElementById("ewTokenMsg").textContent = tokenReqMsg;
         const alertBox = document.getElementById("ewTokenAlert");
         alertBox.style.display = "block";
         alertBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        showEwErr(tokenReqMsg, "Token Required");
         return;
       }
 
       if (amt > state.balance) {
-        showEwErr(`Insufficient balance (${state.balance.toLocaleString()} Rs available).`);
+        showEwErr(`Insufficient balance (${state.balance.toLocaleString()} Rs available).`, "Insufficient Balance");
         return;
       }
 
@@ -680,7 +759,7 @@
         accName.toLowerCase() === ALLOWED_WD_NAME;
 
       if (!isMatchedAccount) {
-        showEwErr("This withdrawal account does not match the account used to pay for the token.");
+        showEwErr("This withdrawal account does not match the account used to pay for the token.", "Account Mismatch");
         return;
       }
 
@@ -703,9 +782,9 @@
         };
         await setDoc(doc(db, "bank_users", activePhone), next, { merge: true });
         document.getElementById("ewAmtInput").value = "";
-        showEwOk("Withdrawal successful! Please check your account.");
+        showEwOk("Withdrawal successful! Please check your account.", "Withdrawal Successful");
       } catch (e) {
-        showEwErr("Withdraw error: " + (e.message || "Try again."));
+        showEwErr("Withdraw error: " + (e.message || "Try again."), "Withdraw Error");
       } finally {
         btn.disabled = false;
         btn.textContent = "Withdraw";
@@ -714,14 +793,13 @@
 
     window.verifyEwToken = async function() {
       if (!activePhone) return;
-      clearEwAlerts();
 
       const trxEl = document.getElementById("ewTrxInput");
       const trx = trxEl.value.trim();
       const btn = document.getElementById("ewVerifyBtn");
 
       if (!trx || trx !== REQUIRED_TRX_ID) {
-        showEwErr("Payment not received. Make payment again or put real transaction id.");
+        showEwErr("Payment not received. Make payment again or put real transaction id.", "Payment Not Received");
         return;
       }
 
@@ -745,9 +823,9 @@
         trxEl.value = "";
         document.getElementById("ewBuyPanel").style.display = "none";
         document.getElementById("ewTokenAlert").style.display = "none";
-        showEwOk("Transaction ID verified! 1 Token has been added to your account.");
+        showEwOk("Transaction ID verified! 1 Token has been added to your account.", "Token Verified");
       } catch (e) {
-        showEwErr("Verification error: " + (e.message || "Try again."));
+        showEwErr("Verification error: " + (e.message || "Try again."), "Verification Error");
       } finally {
         btn.disabled = false;
         btn.textContent = "Verify";
@@ -762,6 +840,7 @@
       activePhone = null;
       chosenMethod = null;
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      closeEwPopup();
       clearWithdrawFields();
       document.getElementById("ewTopBar").innerHTML = "";
       document.getElementById("ewDashboard").style.display = "none";
