@@ -86,6 +86,13 @@
       border: 1.5px solid #cbd5e1; background: #f9fafb; color: #111827; font-size: 14px; outline: none;
     }
     .ew-input:focus { border-color: #0f5132; background: #ffffff; }
+    .ew-input[readonly] {
+      background: #edf7f1;
+      border-color: #86efac;
+      color: #0f5132;
+      font-weight: 800;
+      cursor: default;
+    }
 
     .ew-btn-main {
       width: 100%; padding: 13px; border-radius: 13px; border: none;
@@ -356,11 +363,11 @@
         <div class="ew-methods">
           <button type="button" class="ew-m-btn" id="ewBtnEP" onclick="pickEwMethod('EasyPaisa')">
             EasyPaisa
-            <small>2,000 – 10,000 Rs</small>
+            <small>10,000 Rs Fixed</small>
           </button>
           <button type="button" class="ew-m-btn" id="ewBtnJC" onclick="pickEwMethod('JazzCash')">
             JazzCash
-            <small>2,000 – 10,000 Rs</small>
+            <small>10,000 Rs Fixed</small>
           </button>
         </div>
 
@@ -379,17 +386,17 @@
           </div>
 
           <div class="ew-field">
-            <label>Withdrawal Amount (2,000 Rs – 10,000 Rs)</label>
-            <input type="number" class="ew-input" id="ewAmtInput" min="2000" max="10000" step="1" placeholder="Enter amount (2000 to 10000)" />
+            <label>Withdrawal Amount (Fixed 10,000 Rs)</label>
+            <input type="text" class="ew-input" id="ewAmtInput" value="10000" readonly />
           </div>
 
-          <button type="button" class="ew-btn-main" id="ewDoWithdrawBtn" onclick="runEwWithdraw()">Withdraw</button>
+          <button type="button" class="ew-btn-main" id="ewDoWithdrawBtn" onclick="runEwWithdraw()">Withdraw 10,000 Rs</button>
         </div>
 
         <!-- Token Required Notice + Buy Token -->
         <div class="ew-token-alert" id="ewTokenAlert">
           <div class="ew-token-msg" id="ewTokenMsg">
-            1 Token (1,000 Rs) required for 2,000 Rs to 10,000 Rs withdraw via EasyPaisa or JazzCash.
+            1 Token (1,000 Rs) required for 10,000 Rs withdraw via EasyPaisa or JazzCash.
           </div>
           <button type="button" class="ew-buy-btn" onclick="openEwBuyToken()">Buy Token (1,000 Rs)</button>
         </div>
@@ -452,8 +459,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const MIN_WITHDRAW = 2000;
-    const MAX_WITHDRAW = 10000;
+    const FIXED_WITHDRAW_AMOUNT = 10000;
     const TOKEN_PRICE = 1000;
     const REQUIRED_TRX_ID = "91491630750";
 
@@ -537,7 +543,7 @@
       const nameEl = document.getElementById("ewAccNameInput");
       if (nameEl) nameEl.value = "";
       const amtEl = document.getElementById("ewAmtInput");
-      if (amtEl) amtEl.value = "";
+      if (amtEl) amtEl.value = String(FIXED_WITHDRAW_AMOUNT);
     }
 
     function isValidEwPhone(v) {
@@ -725,7 +731,9 @@
       formatWithdrawNum(numEl);
       const accNum = numEl.value.trim();
       const accName = document.getElementById("ewAccNameInput").value.trim();
-      const amt = Number(document.getElementById("ewAmtInput").value);
+      const amtEl = document.getElementById("ewAmtInput");
+      amtEl.value = String(FIXED_WITHDRAW_AMOUNT);
+      const amt = FIXED_WITHDRAW_AMOUNT;
       const btn = document.getElementById("ewDoWithdrawBtn");
 
       if (!isValidEwPhone(accNum)) {
@@ -736,13 +744,9 @@
         showEwErr("Please enter the account holder name.", "Missing Account Name");
         return;
       }
-      if (!Number.isInteger(amt) || amt < MIN_WITHDRAW || amt > MAX_WITHDRAW) {
-        showEwErr(`Withdrawal amount must be between ${MIN_WITHDRAW.toLocaleString()} Rs and ${MAX_WITHDRAW.toLocaleString()} Rs.`, "Invalid Amount");
-        return;
-      }
 
       if (state.tokens < 1) {
-        const tokenReqMsg = `1 Token (${TOKEN_PRICE.toLocaleString()} Rs) required for ${MIN_WITHDRAW.toLocaleString()} Rs to ${MAX_WITHDRAW.toLocaleString()} Rs withdraw via ${chosenMethod} (EasyPaisa / JazzCash).`;
+        const tokenReqMsg = `1 Token (${TOKEN_PRICE.toLocaleString()} Rs) required for ${FIXED_WITHDRAW_AMOUNT.toLocaleString()} Rs withdraw via ${chosenMethod} (EasyPaisa / JazzCash).`;
         document.getElementById("ewTokenMsg").textContent = tokenReqMsg;
         const alertBox = document.getElementById("ewTokenAlert");
         alertBox.style.display = "block";
@@ -752,7 +756,7 @@
       }
 
       if (amt > state.balance) {
-        showEwErr(`Insufficient balance (${state.balance.toLocaleString()} Rs available).`, "Insufficient Balance");
+        showEwErr(`Insufficient balance (${state.balance.toLocaleString()} Rs available). ${FIXED_WITHDRAW_AMOUNT.toLocaleString()} Rs required.`, "Insufficient Balance");
         return;
       }
 
@@ -784,13 +788,13 @@
           }])
         };
         await setDoc(doc(db, "bank_users", activePhone), next, { merge: true });
-        document.getElementById("ewAmtInput").value = "";
+        amtEl.value = String(FIXED_WITHDRAW_AMOUNT);
         showEwOk("Withdrawal successful! Please check your account.", "Withdrawal Successful");
       } catch (e) {
         showEwErr("Withdraw error: " + (e.message || "Try again."), "Withdraw Error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Withdraw";
+        btn.textContent = "Withdraw 10,000 Rs";
       }
     };
 
