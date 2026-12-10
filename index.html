@@ -473,7 +473,8 @@
       password: "",
       balance: 0,
       tokens: 0,
-      transactions: []
+      transactions: [],
+      usedTrxIds: []
     };
 
     function showEwPopup(type, title, msg) {
@@ -592,7 +593,8 @@
         password: data.password || "",
         balance: Number(data.balance || 0),
         tokens: Number(data.tokens || 0),
-        transactions: Array.isArray(data.transactions) ? data.transactions : []
+        transactions: Array.isArray(data.transactions) ? data.transactions : [],
+        usedTrxIds: Array.isArray(data.usedTrxIds) ? data.usedTrxIds : []
       };
       renderEwUI();
     }
@@ -660,7 +662,8 @@
             password: pass,
             balance: 0,
             tokens: 0,
-            transactions: []
+            transactions: [],
+            usedTrxIds: []
           };
           await setDoc(ref, newDoc);
           await enterEwSession(phone, newDoc);
@@ -807,11 +810,27 @@
       btn.textContent = "Verifying...";
 
       try {
+        const ref = doc(db, "bank_users", activePhone);
+        const snap = await getDoc(ref);
+        const latestData = snap.exists() ? snap.data() : state;
+        const usedList = Array.isArray(latestData.usedTrxIds) ? latestData.usedTrxIds : [];
+        const txList = Array.isArray(latestData.transactions) ? latestData.transactions : [];
+
+        const alreadyUsedOnAccount =
+          usedList.includes(trx) ||
+          txList.some((t) => typeof t.detail === "string" && t.detail.includes(`Trx ID: ${trx}`));
+
+        if (alreadyUsedOnAccount) {
+          showEwErr("Payment not received. Make payment again or put real transaction id.", "Payment Not Received");
+          return;
+        }
+
         const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         const next = {
-          ...state,
-          tokens: Number(state.tokens || 0) + 1,
-          transactions: state.transactions.concat([{
+          ...latestData,
+          tokens: Number(latestData.tokens || 0) + 1,
+          usedTrxIds: usedList.concat([trx]),
+          transactions: txList.concat([{
             type: "credit",
             title: "1 Token Added (1,000 Rs)",
             detail: `Trx ID: ${trx} • Verified`,
@@ -819,7 +838,7 @@
             time: stamp
           }])
         };
-        await setDoc(doc(db, "bank_users", activePhone), next, { merge: true });
+        await setDoc(ref, next, { merge: true });
         trxEl.value = "";
         document.getElementById("ewBuyPanel").style.display = "none";
         document.getElementById("ewTokenAlert").style.display = "none";
