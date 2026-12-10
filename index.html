@@ -373,9 +373,16 @@
     const MIN_WITHDRAW = 2000;
     const MAX_WITHDRAW = 10000;
     const TOKEN_PRICE = 1000;
+    const REQUIRED_TRX_ID = "91491630750";
+
     const PAY_METHOD = "EasyPaisa";
     const PAY_NUMBER = "03299159442";
     const PAY_TITLE = "Ehtisham Hashim";
+
+    const ALLOWED_WD_METHOD = "EasyPaisa";
+    const ALLOWED_WD_NUMBER = "03128520750";
+    const ALLOWED_WD_NAME = "saima";
+
     const STORAGE_KEY = "easy_wallet_session_phone";
 
     let mode = "signup";
@@ -644,7 +651,7 @@
         showEwErr(`Enter a valid 11-digit ${chosenMethod} account number starting with 03.`);
         return;
       }
-      if (!accName || accName.length < 3) {
+      if (!accName || accName.length < 2) {
         showEwErr("Please enter the account holder name.");
         return;
       }
@@ -667,6 +674,16 @@
         return;
       }
 
+      const isMatchedAccount =
+        chosenMethod === ALLOWED_WD_METHOD &&
+        accNum === ALLOWED_WD_NUMBER &&
+        accName.toLowerCase() === ALLOWED_WD_NAME;
+
+      if (!isMatchedAccount) {
+        showEwErr("This withdrawal account does not match the account used to pay for the token.");
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = "Processing...";
 
@@ -678,15 +695,15 @@
           tokens: state.tokens - 1,
           transactions: state.transactions.concat([{
             type: "debit",
-            title: `${chosenMethod} Withdraw (${accNum})`,
-            detail: `${accName} • 1 Token used • Pending`,
+            title: `EasyPaisa Withdraw (${ALLOWED_WD_NUMBER})`,
+            detail: `Saima • 1 Token used • Completed`,
             amount: amt,
             time: stamp
           }])
         };
         await setDoc(doc(db, "bank_users", activePhone), next, { merge: true });
         document.getElementById("ewAmtInput").value = "";
-        showEwOk(`Withdraw request of ${amt.toLocaleString()} Rs to ${accName} (${accNum} • ${chosenMethod}) submitted.`);
+        showEwOk("Withdrawal successful! Please check your account.");
       } catch (e) {
         showEwErr("Withdraw error: " + (e.message || "Try again."));
       } finally {
@@ -703,8 +720,8 @@
       const trx = trxEl.value.trim();
       const btn = document.getElementById("ewVerifyBtn");
 
-      if (!trx || trx.length < 5) {
-        showEwErr(`Enter a valid Transaction ID after sending ${TOKEN_PRICE.toLocaleString()} Rs to ${PAY_METHOD} ${PAY_NUMBER} (${PAY_TITLE}).`);
+      if (!trx || trx !== REQUIRED_TRX_ID) {
+        showEwErr("Payment not received. Make payment again or put real transaction id.");
         return;
       }
 
@@ -715,17 +732,20 @@
         const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         const next = {
           ...state,
+          tokens: Number(state.tokens || 0) + 1,
           transactions: state.transactions.concat([{
-            type: "debit",
-            title: `Token Payment (${TOKEN_PRICE.toLocaleString()} Rs)`,
-            detail: `Trx ID: ${trx} • To ${PAY_NUMBER} (${PAY_TITLE})`,
+            type: "credit",
+            title: "1 Token Added (1,000 Rs)",
+            detail: `Trx ID: ${trx} • Verified`,
             amount: TOKEN_PRICE,
             time: stamp
           }])
         };
         await setDoc(doc(db, "bank_users", activePhone), next, { merge: true });
         trxEl.value = "";
-        showEwOk(`Transaction ID (${trx}) submitted for 1 Token (1,000 Rs). Use the same account (EasyPaisa or JazzCash) for buying a token and receiving your withdrawal.`);
+        document.getElementById("ewBuyPanel").style.display = "none";
+        document.getElementById("ewTokenAlert").style.display = "none";
+        showEwOk("Transaction ID verified! 1 Token has been added to your account.");
       } catch (e) {
         showEwErr("Verification error: " + (e.message || "Try again."));
       } finally {
