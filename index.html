@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EasyPay – Wallet & Payouts</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #070b14; color: #f8fafc; line-height: 1.5; min-height: 100vh; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; background: rgba(12, 19, 34, 0.94);
+      border-bottom: 1px solid #1e293b; position: sticky; top: 0; z-index: 30; backdrop-filter: blur(12px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-mark {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25); flex-shrink: 0;
+    }
+    .brand-name { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; color: #fff; }
+    .brand-tag {
+      font-size: 10px; font-weight: 700; color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 7px; border-radius: 999px;
+    }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .chip-token {
+      background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
+    .btn-logout {
+      background: #ef4444; border: none; color: #fff;
+      padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .container { max-width: 540px; margin: 0 auto; padding: 18px 16px 64px; }
+
+    .card {
+      background: #101827; border: 1px solid #1e293b; border-radius: 20px;
+      padding: 22px 18px; margin-bottom: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    }
+    .pill {
+      display: inline-block; background: rgba(16, 185, 129, 0.14); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3); font-size: 11px; font-weight: 700;
+      padding: 4px 11px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { font-size: 23px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .sub { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
+
+    .tabs {
+      display: flex; background: #070b14; padding: 4px; border-radius: 12px;
+      margin-bottom: 16px; border: 1px solid #1e293b;
+    }
+    .tab-btn {
+      flex: 1; padding: 9px; border: none; border-radius: 9px; background: transparent;
+      color: #94a3b8; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active { background: #10b981; color: #052e16; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; font-weight: 600; }
+    .phone-wrap {
+      display: flex; align-items: center; background: #070b14;
+      border: 1px solid #334155; border-radius: 11px; overflow: hidden;
+    }
+    .phone-prefix {
+      padding: 11px 12px; background: #1e293b; color: #e2e8f0;
+      font-size: 13px; font-weight: 700; border-right: 1px solid #334155;
+    }
+    .phone-wrap input {
+      border: none; background: transparent; color: #fff; padding: 11px 12px; width: 100%; font-size: 14px;
+    }
+    .phone-wrap input:focus { outline: none; }
+
+    .std-input, .std-select {
+      width: 100%; padding: 11px 12px; border-radius: 11px;
+      border: 1px solid #334155; background: #070b14; color: #fff; font-size: 14px;
+    }
+    .std-input:focus, .std-select:focus { outline: none; border-color: #10b981; }
+
+    .btn-primary {
+      width: 100%; padding: 13px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 4px;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-buy-token {
+      width: 100%; padding: 12px; border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.18));
+      color: #e0f2fe; font-size: 13px; font-weight: 800; cursor: pointer; margin-top: 10px;
+    }
+
+    .btn-verify {
+      width: 100%; padding: 12px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #0284c7, #10b981); color: #fff;
+      font-size: 13px; font-weight: 800; cursor: pointer; margin-top: 6px;
+    }
+    .btn-verify:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .msg-err {
+      display: none; background: rgba(239, 68, 68, 0.14); border: 1px solid #ef4444;
+      color: #fca5a5; padding: 11px 12px; border-radius: 11px; font-size: 12px;
+      font-weight: 600; margin-bottom: 12px; line-height: 1.45;
+    }
+    .msg-ok {
+      display: none; background: rgba(16, 185, 129, 0.16); border: 1px solid #10b981;
+      color: #6ee7b7; padding: 12px 14px; border-radius: 12px; font-size: 13px;
+      font-weight: 700; margin-bottom: 14px; line-height: 1.45;
+    }
+
+    .wallet-hero {
+      background: linear-gradient(135deg, #065f46, #0f172a 65%, #0c4a6e);
+      border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 22px;
+      padding: 20px; margin-bottom: 16px;
+    }
+    .wallet-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #a7f3d0; gap: 8px; }
+    .balance-big { font-size: 36px; font-weight: 900; color: #fff; margin: 6px 0 4px; letter-spacing: -0.5px; }
+    .wallet-sub { font-size: 12px; color: #cbd5e1; }
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    .stat-box {
+      background: rgba(7, 11, 20, 0.45); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .stat-label { font-size: 11px; color: #94a3b8; }
+    .stat-val { font-size: 16px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+    .section-title { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .rule-note {
+      background: #090e1a; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 11px 12px; font-size: 12px; color: #cbd5e1; margin-bottom: 14px;
+    }
+    .rule-note strong { color: #34d399; }
+
+    .token-panel {
+      display: none;
+      background: #090e1a; border: 1px solid #38bdf8; border-radius: 16px;
+      padding: 15px; margin-top: 12px;
+    }
+    .pay-details-box {
+      background: #101827; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 12px; margin-bottom: 12px; font-size: 12px; color: #e2e8f0;
+    }
+    .pay-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 0; border-bottom: 1px dashed #1e293b; gap: 8px;
+    }
+    .pay-row:last-child { border-bottom: none; }
+    .pay-key { color: #94a3b8; }
+    .pay-val { font-weight: 800; color: #34d399; text-align: right; }
+
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid #1e293b; font-size: 13px; gap: 10px;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-meta { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .amt-plus { color: #34d399; font-weight: 800; white-space: nowrap; }
+    .amt-minus { color: #fbbf24; font-weight: 800; white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+          <path d="M16 12h6"></path>
+          <circle cx="16" cy="12" r="1.5" fill="#ffffff" stroke="none"></circle>
+        </svg>
+      </div>
+      <span class="brand-name">EasyPay</span>
+      <span class="brand-tag">WALLET</span>
+    </div>
+    <div class="header-right" id="headerActions"></div>
+  </header>
+
+  <div class="container">
+    <!-- Auth Card -->
+    <div class="card" id="authCard">
+      <div class="pill">Instant Cloud Wallet • 0 Rs Opening Balance</div>
+      <h1>Welcome to EasyPay</h1>
+      <p class="sub">Sign up or log in with your 11-digit Pakistani mobile number to manage your wallet balance and payout tokens.</p>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabSignup" onclick="setAuthMode('signup')">Create Account</button>
+        <button type="button" class="tab-btn" id="tabLogin" onclick="setAuthMode('login')">Log In</button>
+      </div>
+
+      <div class="msg-err" id="authErr"></div>
+
+      <div class="field" id="nameField">
+        <label>Full Name</label>
+        <input type="text" class="std-input" id="nameInput" placeholder="Enter your full name" />
+      </div>
+
+      <div class="field">
+        <label>Mobile Number (03 + 9 digits)</label>
+        <div class="phone-wrap">
+          <span class="phone-prefix">PK</span>
+          <input type="tel" id="phoneInput" value="03" placeholder="03001234567" maxlength="11" oninput="enforcePkPhone(this)" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input type="password" class="std-input" id="passInput" placeholder="Minimum 6 characters" />
+      </div>
+
+      <button type="button" class="btn-primary" id="authSubmitBtn" onclick="handleAuth()">Create Account</button>
+    </div>
+
+    <!-- Wallet Dashboard -->
+    <div id="walletSection" style="display:none;">
+      <div class="msg-ok" id="statusBanner" onclick="this.style.display='none'"></div>
+
+      <div class="wallet-hero">
+        <div class="wallet-top">
+          <span id="userLabel">03000000000</span>
+          <span>Live Synced</span>
+        </div>
+        <div class="balance-big" id="balanceText">0 Rs</div>
+        <div class="wallet-sub">Available Wallet Balance</div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Payout Tokens</div>
+            <div class="stat-val" id="tokenCountText">0 Token</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Token Price</div>
+            <div class="stat-val">1,000 Rs / Token</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payout & Token Card -->
+      <div class="card">
+        <div class="section-title">Withdraw to EasyPaisa or JazzCash</div>
+        <div class="rule-note">
+          <strong>Payout Rules:</strong> 1 transaction requires <strong>1 Token (1,000 Rs)</strong>. Minimum withdrawal is <strong>2,000 Rs</strong> and maximum is <strong>10,000 Rs</strong> per transaction. No free tokens are provided.
+        </div>
+
+        <div class="msg-err" id="wdErr"></div>
+
+        <div class="field">
+          <label>Receiving Method</label>
+          <select id="wdMethod" class="std-select">
+            <option value="EasyPaisa">EasyPaisa</option>
+            <option value="JazzCash">JazzCash</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>EasyPaisa / JazzCash Number (03 + 9 digits)</label>
+          <div class="phone-wrap">
+            <span class="phone-prefix">PK</span>
+            <input type="tel" id="wdPhoneInput" value="03" placeholder="03001234567" maxlength="11" oninput="enforcePkPhone(this)" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Withdrawal Amount (2,000 Rs – 10,000 Rs)</label>
+          <input type="number" class="std-input" id="wdAmountInput" min="2000" max="10000" step="1" placeholder="Enter amount between 2000 and 10000" />
+        </div>
+
+        <button type="button" class="btn-primary" id="wdBtn" onclick="submitPayoutRequest()">Withdraw (Uses 1 Token)</button>
+
+        <button type="button" class="btn-buy-token" id="buyTokenBtn" onclick="toggleBuyTokenPanel()">Buy Token (1,000 Rs)</button>
+
+        <!-- Token Payment Details + Transaction ID + Verify -->
+        <div class="token-panel" id="buyTokenPanel">
+          <div class="pay-details-box">
+            <div class="pay-row">
+              <span class="pay-key">Wallet</span>
+              <span class="pay-val">EasyPaisa</span>
+            </div>
+            <div class="pay-row">
+              <span class="pay-key">Account Number</span>
+              <span class="pay-val">03299159442</span>
+            </div>
+            <div class="pay-row">
+              <span class="pay-key">Account Title</span>
+              <span class="pay-val">Ehtisham Hashim</span>
+            </div>
+            <div class="pay-row">
+              <span class="pay-key">Amount to Send</span>
+              <span class="pay-val">1,000 Rs (1 Token)</span>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:8px;">
+            <label>Transaction ID (Trx ID)</label>
+            <input type="text" class="std-input" id="trxIdInput" placeholder="Enter EasyPaisa Transaction ID" />
+          </div>
+
+          <button type="button" class="btn-verify" id="verifyTokenBtn" onclick="verifyTokenPayment()">Verify</button>
+        </div>
+      </div>
+
+      <!-- Transactions -->
+      <div class="card">
+        <div class="section-title">Recent Activity</div>
+        <div id="txList">
+          <div style="font-size:12px; color:#64748b;">No activity yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBZsjcSFAoxlFOibkIOBp9OxpUiiHOYGco",
+      authDomain: "taskpay-pakistan.firebaseapp.com",
+      projectId: "taskpay-pakistan",
+      storageBucket: "taskpay-pakistan.firebasestorage.app",
+      messagingSenderId: "191464691846",
+      appId: "1:191464691846:web:b8aa9103e10b7e5b891907"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const MIN_WITHDRAW_RS = 2000;
+    const MAX_WITHDRAW_RS = 10000;
+    const TOKEN_COST_RS = 1000;
+    const RECEIVER_WALLET = "EasyPaisa";
+    const RECEIVER_NUMBER = "03299159442";
+    const RECEIVER_TITLE = "Ehtisham Hashim";
+    const STORAGE_KEY = "easypay_pk_active_phone";
+
+    let mode = "signup";
+    let activePhone = null;
+    let unsubAccount = null;
+    let accountData = {
+      name: "",
+      phone: "",
+      password: "",
+      balance: 0,
+      tokens: 0,
+      transactions: []
+    };
+
+    function enforcePkPhone(el) {
+      let d = (el.value || "").replace(/\D/g, "");
+      if (d.startsWith("92")) d = "0" + d.slice(2);
+      if (!d.startsWith("03")) {
+        if (d.length === 0 || d === "0") d = "03";
+        else if (d.startsWith("3")) d = "0" + d;
+        else d = "03";
+      }
+      el.value = d.slice(0, 11);
+    }
+
+    function isValidPkPhone(v) {
+      return /^03\d{9}$/.test((v || "").trim());
+    }
+
+    window.enforcePkPhone = enforcePkPhone;
+
+    window.setAuthMode = function(nextMode) {
+      mode = nextMode;
+      document.getElementById("authErr").style.display = "none";
+      document.getElementById("tabSignup").classList.toggle("active", nextMode === "signup");
+      document.getElementById("tabLogin").classList.toggle("active", nextMode === "login");
+      document.getElementById("nameField").style.display = nextMode === "signup" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = nextMode === "signup" ? "Create Account" : "Log In";
+      const p = document.getElementById("phoneInput");
+      if (!p.value || p.value.trim() === "") p.value = "03";
+    };
+
+    window.toggleBuyTokenPanel = function() {
+      hideWdError();
+      const panel = document.getElementById("buyTokenPanel");
+      const isOpen = panel.style.display === "block";
+      panel.style.display = isOpen ? "none" : "block";
+      if (!isOpen) {
+        document.getElementById("trxIdInput").focus();
+      }
+    };
+
+    function showBanner(text) {
+      const b = document.getElementById("statusBanner");
+      b.textContent = text;
+      b.style.display = "block";
+    }
+
+    function showWdError(text) {
+      const e = document.getElementById("wdErr");
+      e.textContent = text;
+      e.style.display = "block";
+    }
+
+    function hideWdError() {
+      document.getElementById("wdErr").style.display = "none";
+    }
+
+    function applySnapshotData(phone, raw) {
+      accountData = {
+        name: raw.name || "User",
+        phone: raw.phone || phone,
+        password: raw.password || "",
+        balance: Number(raw.balance || 0),
+        tokens: Number(raw.tokens || 0),
+        transactions: Array.isArray(raw.transactions) ? raw.transactions : []
+      };
+      renderWallet();
+    }
+
+    function subscribeToAccount(phone) {
+      if (unsubAccount) {
+        unsubAccount();
+        unsubAccount = null;
+      }
+      const ref = doc(db, "bank_users", phone);
+      unsubAccount = onSnapshot(ref, (snap) => {
+        if (snap.exists()) {
+          applySnapshotData(phone, snap.data());
+        }
+      });
+    }
+
+    async function enterWallet(phone, initialData) {
+      activePhone = phone;
+      try { localStorage.setItem(STORAGE_KEY, phone); } catch (_) {}
+      document.getElementById("authCard").style.display = "none";
+      document.getElementById("walletSection").style.display = "block";
+      document.getElementById("headerActions").innerHTML = `
+        <span class="chip-token" id="hdrTokens">0 Tokens</span>
+        <button type="button" class="btn-logout" onclick="logoutWallet()">Log Out</button>
+      `;
+      applySnapshotData(phone, initialData);
+      subscribeToAccount(phone);
+      const wdPhone = document.getElementById("wdPhoneInput");
+      if (!wdPhone.value || wdPhone.value === "03") wdPhone.value = phone;
+    }
+
+    window.handleAuth = async function() {
+      const name = document.getElementById("nameInput").value.trim();
+      const phoneEl = document.getElementById("phoneInput");
+      enforcePkPhone(phoneEl);
+      const phone = phoneEl.value.trim();
+      const pass = document.getElementById("passInput").value;
+      const err = document.getElementById("authErr");
+      const btn = document.getElementById("authSubmitBtn");
+
+      err.style.display = "none";
+
+      if (!isValidPkPhone(phone)) {
+        err.textContent = "Enter a valid 11-digit mobile number starting with 03 (e.g. 03001234567).";
+        err.style.display = "block";
+        return;
+      }
+      if (!pass || pass.length < 6) {
+        err.textContent = "Password must be at least 6 characters.";
+        err.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      const oldText = btn.textContent;
+      btn.textContent = "Please wait...";
+
+      try {
+        const ref = doc(db, "bank_users", phone);
+        const snap = await getDoc(ref);
+
+        if (mode === "signup") {
+          if (!name) {
+            err.textContent = "Please enter your full name.";
+            err.style.display = "block";
+            return;
+          }
+          if (snap.exists()) {
+            err.textContent = "This mobile number already has an account. Switch to Log In.";
+            err.style.display = "block";
+            return;
+          }
+          const freshUser = {
+            name,
+            phone,
+            password: pass,
+            balance: 0,
+            tokens: 0,
+            transactions: []
+          };
+          await setDoc(ref, freshUser);
+          await enterWallet(phone, freshUser);
+        } else {
+          if (!snap.exists() || snap.data().password !== pass) {
+            err.textContent = "Invalid mobile number or password.";
+            err.style.display = "block";
+            return;
+          }
+          await enterWallet(phone, snap.data());
+        }
+      } catch (e) {
+        err.textContent = "Connection error: " + (e.message || "Check Firestore setup.");
+        err.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    };
+
+    function renderWallet() {
+      document.getElementById("userLabel").textContent = `${accountData.phone} • ${accountData.name}`;
+      document.getElementById("balanceText").textContent = `${Number(accountData.balance).toLocaleString()} Rs`;
+      document.getElementById("tokenCountText").textContent =
+        `${accountData.tokens} ${accountData.tokens === 1 ? "Token" : "Tokens"}`;
+
+      const hdr = document.getElementById("hdrTokens");
+      if (hdr) {
+        hdr.textContent = `${accountData.tokens} ${accountData.tokens === 1 ? "Token" : "Tokens"}`;
+      }
+
+      const listEl = document.getElementById("txList");
+      if (!accountData.transactions.length) {
+        listEl.innerHTML = `<div style="font-size:12px; color:#64748b;">No activity yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = accountData.transactions.slice().reverse().slice(0, 12).map((tx) => {
+        const isCredit = tx.type === "credit";
+        const signClass = isCredit ? "amt-plus" : "amt-minus";
+        const sign = isCredit ? "+" : "-";
+        return `
+          <div class="tx-item">
+            <div>
+              <strong style="color:#e2e8f0;">${tx.title}</strong>
+              <div class="tx-meta">${tx.detail || ""} • ${tx.time || ""}</div>
+            </div>
+            <span class="${signClass}">${sign}${Number(tx.amount || 0).toLocaleString()} Rs</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.submitPayoutRequest = async function() {
+      if (!activePhone) return;
+      hideWdError();
+
+      const method = document.getElementById("wdMethod").value;
+      const wdPhoneEl = document.getElementById("wdPhoneInput");
+      enforcePkPhone(wdPhoneEl);
+      const destPhone = wdPhoneEl.value.trim();
+      const amt = Number(document.getElementById("wdAmountInput").value);
+      const btn = document.getElementById("wdBtn");
+
+      if (!isValidPkPhone(destPhone)) {
+        showWdError("Enter a valid 11-digit EasyPaisa or JazzCash number starting with 03.");
+        return;
+      }
+      if (!Number.isInteger(amt) || amt < MIN_WITHDRAW_RS || amt > MAX_WITHDRAW_RS) {
+        showWdError(`Withdrawal amount must be between ${MIN_WITHDRAW_RS.toLocaleString()} Rs and ${MAX_WITHDRAW_RS.toLocaleString()} Rs.`);
+        return;
+      }
+      if (accountData.tokens < 1) {
+        showWdError("1 Token (1,000 Rs) is required for each payout transaction. Tap Buy Token (1,000 Rs) below.");
+        return;
+      }
+      if (amt > accountData.balance) {
+        showWdError(`Insufficient balance. Available balance is ${accountData.balance.toLocaleString()} Rs.`);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Processing...";
+
+      try {
+        const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const updated = {
+          ...accountData,
+          balance: accountData.balance - amt,
+          tokens: accountData.tokens - 1,
+          transactions: accountData.transactions.concat([{
+            type: "debit",
+            title: `${method} Payout (${destPhone})`,
+            detail: "1 Token used • Pending Transfer",
+            amount: amt,
+            time: nowTime
+          }])
+        };
+        await setDoc(doc(db, "bank_users", activePhone), updated, { merge: true });
+        document.getElementById("wdAmountInput").value = "";
+        showBanner(`Payout request of ${amt.toLocaleString()} Rs via ${method} (${destPhone}) submitted. 1 Token deducted.`);
+      } catch (e) {
+        showWdError("Could not process payout: " + (e.message || "Check connection."));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Withdraw (Uses 1 Token)";
+      }
+    };
+
+    window.verifyTokenPayment = async function() {
+      if (!activePhone) return;
+      hideWdError();
+
+      const trxEl = document.getElementById("trxIdInput");
+      const trxId = trxEl.value.trim();
+      const btn = document.getElementById("verifyTokenBtn");
+
+      if (!trxId || trxId.length < 5) {
+        showWdError(`Please enter a valid Transaction ID after sending ${TOKEN_COST_RS.toLocaleString()} Rs to ${RECEIVER_WALLET} ${RECEIVER_NUMBER} (${RECEIVER_TITLE}).`);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      try {
+        const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const updated = {
+          ...accountData,
+          transactions: accountData.transactions.concat([{
+            type: "debit",
+            title: `Token Verification Submitted (1 Token = ${TOKEN_COST_RS.toLocaleString()} Rs)`,
+            detail: `Trx ID: ${trxId} • To ${RECEIVER_WALLET} ${RECEIVER_NUMBER} (${RECEIVER_TITLE})`,
+            amount: TOKEN_COST_RS,
+            time: nowTime
+          }])
+        };
+        await setDoc(doc(db, "bank_users", activePhone), updated, { merge: true });
+        trxEl.value = "";
+        showBanner(`Transaction ID (${trxId}) submitted for ${TOKEN_COST_RS.toLocaleString()} Rs to ${RECEIVER_NUMBER} (${RECEIVER_TITLE}).`);
+      } catch (e) {
+        showWdError("Verification request failed: " + (e.message || "Check connection."));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify";
+      }
+    };
+
+    window.logoutWallet = function() {
+      if (unsubAccount) {
+        unsubAccount();
+        unsubAccount = null;
+      }
+      activePhone = null;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      document.getElementById("headerActions").innerHTML = "";
+      document.getElementById("walletSection").style.display = "none";
+      document.getElementById("authCard").style.display = "block";
+      document.getElementById("phoneInput").value = "03";
+      document.getElementById("passInput").value = "";
+      document.getElementById("buyTokenPanel").style.display = "none";
+    };
+
+    (async function init() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && isValidPkPhone(saved)) {
+          const snap = await getDoc(doc(db, "bank_users", saved));
+          if (snap.exists()) {
+            await enterWallet(saved, snap.data());
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
