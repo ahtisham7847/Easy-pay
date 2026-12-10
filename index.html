@@ -297,7 +297,7 @@
             <label id="ewAccNumLabel">EasyPaisa Account Number (03 + 9 digits)</label>
             <div class="ew-phone-row">
               <span class="ew-cc">PK</span>
-              <input type="tel" id="ewAccNumInput" value="03" placeholder="03001234567" maxlength="11" oninput="formatEwPhone(this)" />
+              <input type="tel" id="ewAccNumInput" value="" placeholder="03001234567" maxlength="11" autocomplete="off" oninput="formatWithdrawNum(this)" />
             </div>
           </div>
 
@@ -402,11 +402,35 @@
       el.value = d.slice(0, 11);
     }
 
+    // Withdraw number field stays completely blank when empty (never pre-filled)
+    function formatWithdrawNum(el) {
+      let d = (el.value || "").replace(/\D/g, "");
+      if (!d) {
+        el.value = "";
+        return;
+      }
+      if (d.startsWith("92")) d = "0" + d.slice(2);
+      el.value = d.slice(0, 11);
+    }
+
+    function clearWithdrawFields() {
+      const accEl = document.getElementById("ewAccNumInput");
+      if (accEl) {
+        accEl.value = "";
+        accEl.removeAttribute("value");
+      }
+      const nameEl = document.getElementById("ewAccNameInput");
+      if (nameEl) nameEl.value = "";
+      const amtEl = document.getElementById("ewAmtInput");
+      if (amtEl) amtEl.value = "";
+    }
+
     function isValidEwPhone(v) {
       return /^03\d{9}$/.test((v || "").trim());
     }
 
     window.formatEwPhone = formatEwPhone;
+    window.formatWithdrawNum = formatWithdrawNum;
 
     window.switchEwMode = function(m) {
       mode = m;
@@ -421,6 +445,7 @@
 
     window.openEwWithdraw = function() {
       clearEwAlerts();
+      clearWithdrawFields();
       const box = document.getElementById("ewWithdrawBox");
       box.style.display = "block";
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -428,6 +453,7 @@
 
     window.pickEwMethod = function(m) {
       clearEwAlerts();
+      clearWithdrawFields();
       chosenMethod = m;
       document.getElementById("ewBtnEP").className = "ew-m-btn" + (m === "EasyPaisa" ? " active-ep" : "");
       document.getElementById("ewBtnJC").className = "ew-m-btn" + (m === "JazzCash" ? " active-jc" : "");
@@ -435,9 +461,6 @@
       document.getElementById("ewAccountForm").style.display = "block";
       document.getElementById("ewTokenAlert").style.display = "none";
       document.getElementById("ewBuyPanel").style.display = "none";
-
-      const accEl = document.getElementById("ewAccNumInput");
-      if (!accEl.value || accEl.value === "03") accEl.value = activePhone || "03";
     };
 
     window.openEwBuyToken = function() {
@@ -611,7 +634,7 @@
       }
 
       const numEl = document.getElementById("ewAccNumInput");
-      formatEwPhone(numEl);
+      formatWithdrawNum(numEl);
       const accNum = numEl.value.trim();
       const accName = document.getElementById("ewAccNameInput").value.trim();
       const amt = Number(document.getElementById("ewAmtInput").value);
@@ -719,6 +742,7 @@
       activePhone = null;
       chosenMethod = null;
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      clearWithdrawFields();
       document.getElementById("ewTopBar").innerHTML = "";
       document.getElementById("ewDashboard").style.display = "none";
       document.getElementById("ewAuthSection").style.display = "block";
