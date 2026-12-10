@@ -3,359 +3,356 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>EasyPay Mobile Banking</title>
+  <title>Easy Wallet</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #050811; color: #f8fafc; line-height: 1.45; min-height: 100vh; overflow-x: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #f3f5f1; color: #16201c; line-height: 1.45; min-height: 100vh; overflow-x: hidden; }
 
-    /* Native App Top Bar */
-    .app-bar {
+    /* Clean Light Mobile Header */
+    .ew-header {
       position: sticky; top: 0; z-index: 40;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 13px 16px;
-      background: rgba(8, 13, 26, 0.92); backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      padding: 12px 16px;
+      background: #ffffff; border-bottom: 1px solid #e2e7e2;
     }
-    .app-brand { display: flex; align-items: center; gap: 10px; }
-    .app-icon {
-      width: 34px; height: 34px; border-radius: 11px;
-      background: linear-gradient(145deg, #22c55e, #06b6d4);
+    .ew-brand { display: flex; align-items: center; gap: 10px; }
+    .ew-logo {
+      width: 35px; height: 35px; border-radius: 12px;
+      background: #0f5132; color: #fde047;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.28);
+      font-weight: 900; font-size: 13px; letter-spacing: 0.4px;
     }
-    .app-title { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; color: #fff; }
-    .app-sub { font-size: 10px; color: #94a3b8; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; }
+    .ew-title { font-size: 17px; font-weight: 800; color: #111827; }
+    .ew-sub { font-size: 10.5px; color: #5f6d66; font-weight: 600; }
 
-    .bar-actions { display: flex; align-items: center; gap: 8px; }
-    .token-pill {
-      background: rgba(6, 182, 212, 0.14); border: 1px solid rgba(34, 211, 238, 0.35);
-      color: #67e8f9; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px;
+    .ew-bar-right { display: flex; align-items: center; gap: 8px; }
+    .ew-token-chip {
+      background: #fef9c3; border: 1px solid #eab308; color: #713f12;
+      font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px;
     }
-    .signout-btn {
-      background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fca5a5; font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 9px; cursor: pointer;
+    .ew-exit-btn {
+      background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b;
+      font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 9px; cursor: pointer;
     }
 
-    /* App Viewport */
-    .screen { max-width: 480px; margin: 0 auto; padding: 16px 15px 92px; }
+    .ew-wrap { max-width: 470px; margin: 0 auto; padding: 16px 14px 56px; }
 
-    /* Auth / Onboarding Screen */
-    .auth-shell { padding-top: 10px; }
-    .hero-banner {
-      background: linear-gradient(155deg, #0f2942 0%, #0b1626 55%, #07291e 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 24px; padding: 20px 18px; margin-bottom: 16px;
-    }
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #86efac; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
-    }
-    .hero-banner h1 { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 4px; }
-    .hero-banner p { font-size: 12.5px; color: #cbd5e1; }
-
-    .surface {
-      background: #0d1424; border: 1px solid rgba(148, 163, 184, 0.14);
+    /* Auth Card */
+    .ew-intro {
+      background: #0f5132; color: #ffffff;
       border-radius: 22px; padding: 18px 16px; margin-bottom: 14px;
     }
+    .ew-pill {
+      display: inline-block; background: rgba(253, 224, 71, 0.18);
+      border: 1px solid rgba(253, 224, 71, 0.55); color: #fef08a;
+      font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .ew-intro h1 { font-size: 21px; font-weight: 800; margin-bottom: 4px; }
+    .ew-intro p { font-size: 12.5px; color: #d1fae5; }
 
-    .mode-switch {
+    .ew-card {
+      background: #ffffff; border: 1px solid #e2e7e2;
+      border-radius: 20px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(17, 24, 39, 0.04);
+    }
+
+    .ew-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: #060a13; padding: 4px; border-radius: 14px;
-      border: 1px solid rgba(148, 163, 184, 0.12); margin-bottom: 16px;
+      background: #edf1ec; padding: 4px; border-radius: 13px; margin-bottom: 14px;
     }
-    .mode-btn {
-      padding: 10px; border: none; border-radius: 11px;
-      background: transparent; color: #94a3b8; font-size: 13px; font-weight: 700; cursor: pointer;
+    .ew-tab {
+      border: none; background: transparent; color: #4b5563;
+      padding: 9px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .mode-btn.active { background: #16a34a; color: #fff; box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35); }
+    .ew-tab.active { background: #0f5132; color: #ffffff; }
 
-    .input-group { margin-bottom: 13px; }
-    .input-group label { display: block; font-size: 12px; font-weight: 600; color: #94a3b8; margin-bottom: 6px; }
-    .pk-box {
-      display: flex; align-items: center; background: #060a13;
-      border: 1px solid #263349; border-radius: 13px; overflow: hidden;
+    .ew-field { margin-bottom: 12px; }
+    .ew-field label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 5px; }
+    .ew-phone-row {
+      display: flex; align-items: center; background: #f9fafb;
+      border: 1.5px solid #cbd5e1; border-radius: 12px; overflow: hidden;
     }
-    .pk-code {
-      padding: 12px 13px; background: #131d31; color: #e2e8f0;
-      font-size: 13px; font-weight: 800; border-right: 1px solid #263349;
+    .ew-phone-row:focus-within { border-color: #0f5132; background: #ffffff; }
+    .ew-cc {
+      padding: 11px 12px; background: #e5ebe6; color: #111827;
+      font-size: 12.5px; font-weight: 800; border-right: 1px solid #cbd5e1;
     }
-    .pk-box input {
-      flex: 1; border: none; background: transparent; color: #fff;
-      padding: 12px; font-size: 14px; outline: none;
+    .ew-phone-row input {
+      flex: 1; border: none; background: transparent; color: #111827;
+      padding: 11px 12px; font-size: 14px; outline: none;
     }
-    .ctrl {
-      width: 100%; padding: 12px 13px; border-radius: 13px;
-      border: 1px solid #263349; background: #060a13; color: #fff; font-size: 14px; outline: none;
+    .ew-input {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1.5px solid #cbd5e1; background: #f9fafb; color: #111827; font-size: 14px; outline: none;
     }
-    .ctrl:focus { border-color: #22c55e; }
+    .ew-input:focus { border-color: #0f5132; background: #ffffff; }
 
-    .cta-btn {
-      width: 100%; padding: 13.5px; border-radius: 14px; border: none;
-      background: linear-gradient(135deg, #16a34a, #059669); color: #fff;
-      font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 4px;
+    .ew-btn-main {
+      width: 100%; padding: 13px; border-radius: 13px; border: none;
+      background: #0f5132; color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer;
     }
-    .cta-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .ew-btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .token-cta {
-      width: 100%; padding: 12.5px; border-radius: 14px;
-      border: 1px solid rgba(34, 211, 238, 0.45);
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(22, 163, 74, 0.18));
-      color: #cffafe; font-size: 13px; font-weight: 800; cursor: pointer; margin-top: 10px;
+    .ew-err {
+      display: none; background: #fef2f2; border: 1px solid #fca5a5;
+      color: #991b1b; padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
     }
-
-    .verify-cta {
-      width: 100%; padding: 12.5px; border-radius: 14px; border: none;
-      background: linear-gradient(135deg, #0284c7, #16a34a); color: #fff;
-      font-size: 13px; font-weight: 800; cursor: pointer; margin-top: 8px;
-    }
-    .verify-cta:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .alert-err {
-      display: none; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.55);
-      color: #fecaca; padding: 11px 13px; border-radius: 13px; font-size: 12px; font-weight: 600; margin-bottom: 12px;
-    }
-    .alert-ok {
-      display: none; background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.55);
-      color: #bbf7d0; padding: 12px 14px; border-radius: 14px; font-size: 12.5px; font-weight: 700; margin-bottom: 14px;
+    .ew-ok {
+      display: none; background: #ecfdf5; border: 1px solid #6ee7b7;
+      color: #065f46; padding: 11px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 12px;
     }
 
-    /* Debit / Banking Card */
-    .bank-card {
-      background: linear-gradient(135deg, #0f766e 0%, #0f172a 55%, #1d4ed8 125%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 24px; padding: 20px; margin-bottom: 14px;
-      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.45);
+    /* Wallet Balance Card + Inline Withdraw Button */
+    .ew-wallet-box {
+      background: linear-gradient(135deg, #0d3b2e 0%, #14532d 65%, #1e3a2f 100%);
+      color: #ffffff; border-radius: 22px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(13, 59, 46, 0.18);
     }
-    .card-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #cbd5e1; }
-    .card-num { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; color: #e2e8f0; margin-top: 10px; }
-    .card-bal { font-size: 34px; font-weight: 900; color: #fff; margin: 6px 0 2px; letter-spacing: -0.6px; }
-    .card-lbl { font-size: 11px; color: #a7f3d0; }
+    .ew-w-top { display: flex; justify-content: space-between; font-size: 11px; color: #bbf7d0; font-weight: 600; }
+    .ew-w-num { font-size: 13px; font-weight: 700; letter-spacing: 1.4px; color: #fef08a; margin-top: 6px; }
 
-    .mini-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    .ew-bal-line {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin: 10px 0 6px;
     }
-    .mini-cell { background: rgba(5, 8, 17, 0.42); border-radius: 13px; padding: 9px 11px; }
-    .mini-cell span { display: block; font-size: 10.5px; color: #94a3b8; }
-    .mini-cell strong { font-size: 14px; font-weight: 800; color: #fff; }
+    .ew-bal-amt { font-size: 32px; font-weight: 900; color: #ffffff; line-height: 1.1; }
+    .ew-bal-sub { font-size: 11px; color: #d1fae5; margin-top: 2px; }
 
-    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .qa-btn {
-      background: #0d1424; border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 16px; padding: 13px 12px; color: #f8fafc;
-      font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: left;
+    .ew-wd-trigger {
+      background: #facc15; color: #14532d; border: none;
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 900;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
-    .qa-btn small { display: block; font-size: 10.5px; font-weight: 500; color: #94a3b8; margin-top: 2px; }
 
-    .sec-hd { font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 10px; }
-    .policy-strip {
-      background: #060a13; border: 1px solid #1e293b; border-radius: 14px;
-      padding: 11px 12px; font-size: 11.5px; color: #cbd5e1; margin-bottom: 13px;
+    .ew-w-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
-    .policy-strip b { color: #4ade80; }
+    .ew-stat { background: rgba(0, 0, 0, 0.22); border-radius: 12px; padding: 8px 10px; }
+    .ew-stat span { display: block; font-size: 10.5px; color: #bbf7d0; }
+    .ew-stat strong { font-size: 13.5px; font-weight: 800; color: #ffffff; }
 
-    .token-drawer {
-      display: none; background: #060a13; border: 1px solid rgba(34, 211, 238, 0.45);
-      border-radius: 16px; padding: 14px; margin-top: 12px;
+    /* Withdraw Method & Form */
+    .ew-sec-title { font-size: 14.5px; font-weight: 800; color: #111827; margin-bottom: 10px; }
+    .ew-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .ew-m-btn {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 13px;
+      padding: 12px; color: #111827; font-size: 13px; font-weight: 800;
+      cursor: pointer; text-align: center;
     }
-    .recv-card {
-      background: #0d1424; border: 1px solid #1e293b; border-radius: 13px;
-      padding: 11px 12px; margin-bottom: 11px; font-size: 12px;
+    .ew-m-btn small { display: block; font-size: 10.5px; font-weight: 600; color: #64748b; margin-top: 2px; }
+    .ew-m-btn.active-ep { background: #ecfdf5; border-color: #059669; color: #065f46; }
+    .ew-m-btn.active-jc { background: #fffbeb; border-color: #d97706; color: #92400e; }
+
+    /* Token Notice + Buy Token */
+    .ew-token-alert {
+      display: none; background: #fffbeb; border: 1.5px solid #f59e0b;
+      border-radius: 14px; padding: 13px; margin-top: 12px;
     }
-    .recv-line {
+    .ew-token-msg { font-size: 12.5px; font-weight: 700; color: #78350f; margin-bottom: 10px; }
+    .ew-buy-btn {
+      width: 100%; padding: 11.5px; border-radius: 12px; border: none;
+      background: #b45309; color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Buy Token Box */
+    .ew-buy-panel {
+      display: none; background: #f8fafc; border: 1.5px solid #0f5132;
+      border-radius: 15px; padding: 13px; margin-top: 12px;
+    }
+    .ew-recv-card {
+      background: #ffffff; border: 1px solid #dbe2dc; border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 10px; font-size: 12px;
+    }
+    .ew-recv-row {
       display: flex; justify-content: space-between; padding: 5px 0;
-      border-bottom: 1px dashed #1e293b; gap: 8px;
+      border-bottom: 1px dashed #e5e7eb; gap: 8px;
     }
-    .recv-line:last-child { border-bottom: none; }
-    .recv-line .k { color: #94a3b8; }
-    .recv-line .v { color: #4ade80; font-weight: 800; text-align: right; }
+    .ew-recv-row:last-child { border-bottom: none; }
+    .ew-recv-row .lbl { color: #6b7280; }
+    .ew-recv-row .val { color: #0f5132; font-weight: 800; text-align: right; }
 
-    .feed-row {
+    .ew-same-rule {
+      background: #eef2ff; border: 1px solid #a5b4fc; color: #1e1b4b;
+      font-size: 11.5px; font-weight: 700; padding: 9px 11px; border-radius: 11px; margin-bottom: 10px;
+    }
+
+    .ew-verify-btn {
+      width: 100%; padding: 12px; border-radius: 12px; border: none;
+      background: #0f5132; color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .ew-verify-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .ew-tx-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.1); gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid #eef2ef; gap: 8px;
     }
-    .feed-row:last-child { border-bottom: none; }
-    .feed-title { font-size: 13px; font-weight: 700; color: #f1f5f9; }
-    .feed-meta { font-size: 11px; color: #64748b; margin-top: 2px; }
-    .pos { color: #4ade80; font-weight: 800; font-size: 13px; white-space: nowrap; }
-    .neg { color: #fbbf24; font-weight: 800; font-size: 13px; white-space: nowrap; }
-
-    /* Native Bottom Tab Bar */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      display: none; justify-content: space-around;
-      background: rgba(8, 13, 26, 0.96); backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
-      padding: 8px 10px 12px;
-    }
-    .nav-item {
-      flex: 1; background: transparent; border: none; color: #64748b;
-      font-size: 11px; font-weight: 700; padding: 6px 4px; border-radius: 10px; cursor: pointer;
-    }
-    .nav-item.active { color: #4ade80; background: rgba(34, 197, 94, 0.1); }
+    .ew-tx-item:last-child { border-bottom: none; }
+    .ew-tx-title { font-size: 12.5px; font-weight: 700; color: #111827; }
+    .ew-tx-sub { font-size: 10.5px; color: #6b7280; margin-top: 2px; }
+    .ew-plus { color: #059669; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
+    .ew-minus { color: #b45309; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
   </style>
 </head>
 <body>
 
-  <header class="app-bar">
-    <div class="app-brand">
-      <div class="app-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2v20"></path>
-          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-        </svg>
-      </div>
+  <header class="ew-header">
+    <div class="ew-brand">
+      <div class="ew-logo">EW</div>
       <div>
-        <div class="app-title">EasyPay</div>
-        <div class="app-sub">Digital Banking</div>
+        <div class="ew-title">Easy Wallet</div>
+        <div class="ew-sub">Personal Wallet</div>
       </div>
     </div>
-    <div class="bar-actions" id="topActions"></div>
+    <div class="ew-bar-right" id="ewTopBar"></div>
   </header>
 
-  <main class="screen">
-    <!-- Auth View -->
-    <section class="auth-shell" id="authView">
-      <div class="hero-banner">
-        <div class="hero-badge">EasyPay Mobile App • 0 Rs Opening Balance</div>
-        <h1>Smart Wallet & Payouts</h1>
-        <p>Sign up or sign in with your 11-digit mobile number to access your account balance and payout tokens.</p>
+  <main class="ew-wrap">
+    <!-- Auth Screen -->
+    <section id="ewAuthSection">
+      <div class="ew-intro">
+        <div class="ew-pill">Easy Wallet • 0 Rs Opening Balance</div>
+        <h1>Easy Wallet Account</h1>
+        <p>Sign up or log in with your 11-digit mobile number to check balance, tokens, and payouts.</p>
       </div>
 
-      <div class="surface">
-        <div class="mode-switch">
-          <button type="button" class="mode-btn active" id="btnModeSignup" onclick="switchAuthMode('signup')">Sign Up</button>
-          <button type="button" class="mode-btn" id="btnModeLogin" onclick="switchAuthMode('login')">Log In</button>
+      <div class="ew-card">
+        <div class="ew-tabs">
+          <button type="button" class="ew-tab active" id="ewTabSignup" onclick="switchEwMode('signup')">Sign Up</button>
+          <button type="button" class="ew-tab" id="ewTabLogin" onclick="switchEwMode('login')">Log In</button>
         </div>
 
-        <div class="alert-err" id="authError"></div>
+        <div class="ew-err" id="ewAuthErr"></div>
 
-        <div class="input-group" id="fullNameGroup">
+        <div class="ew-field" id="ewNameField">
           <label>Full Name</label>
-          <input type="text" class="ctrl" id="fullNameInput" placeholder="Enter full name" />
+          <input type="text" class="ew-input" id="ewNameInput" placeholder="Enter full name" />
         </div>
 
-        <div class="input-group">
+        <div class="ew-field">
           <label>Mobile Number (03 + 9 digits)</label>
-          <div class="pk-box">
-            <span class="pk-code">PK</span>
-            <input type="tel" id="authPhoneInput" value="03" placeholder="03001234567" maxlength="11" oninput="formatPkMobile(this)" />
+          <div class="ew-phone-row">
+            <span class="ew-cc">PK</span>
+            <input type="tel" id="ewPhoneInput" value="03" placeholder="03001234567" maxlength="11" oninput="formatEwPhone(this)" />
           </div>
         </div>
 
-        <div class="input-group">
+        <div class="ew-field">
           <label>Password</label>
-          <input type="password" class="ctrl" id="authPassInput" placeholder="At least 6 characters" />
+          <input type="password" class="ew-input" id="ewPassInput" placeholder="At least 6 characters" />
         </div>
 
-        <button type="button" class="cta-btn" id="authActionBtn" onclick="submitAuth()">Continue</button>
+        <button type="button" class="ew-btn-main" id="ewAuthBtn" onclick="submitEwAuth()">Create Wallet</button>
       </div>
     </section>
 
-    <!-- Authenticated App Views -->
-    <section id="appViews" style="display:none;">
-      <div class="alert-ok" id="appBanner" onclick="this.style.display='none'"></div>
-      <div class="alert-err" id="appError"></div>
+    <!-- Wallet Dashboard -->
+    <section id="ewDashboard" style="display:none;">
+      <div class="ew-ok" id="ewOkBanner" onclick="this.style.display='none'"></div>
+      <div class="ew-err" id="ewErrBanner"></div>
 
-      <!-- Tab 1: Home / Wallet -->
-      <div id="tabHome">
-        <div class="bank-card">
-          <div class="card-top">
-            <span id="holderName">Account Holder</span>
-            <span>ACTIVE WALLET</span>
-          </div>
-          <div class="card-num" id="holderPhone">0300 0000000</div>
-          <div class="card-bal" id="balDisplay">0 Rs</div>
-          <div class="card-lbl">Available Balance (0 Rs Opening • No Free Tokens)</div>
+      <div class="ew-wallet-box">
+        <div class="ew-w-top">
+          <span id="ewHolderName">Wallet Holder</span>
+          <span>EASY WALLET</span>
+        </div>
+        <div class="ew-w-num" id="ewHolderPhone">0300 0000000</div>
 
-          <div class="mini-row">
-            <div class="mini-cell">
-              <span>Available Tokens</span>
-              <strong id="tokenDisplay">0 Token</strong>
-            </div>
-            <div class="mini-cell">
-              <span>Token Fee</span>
-              <strong>1,000 Rs / Token</strong>
-            </div>
+        <div class="ew-bal-line">
+          <div>
+            <div class="ew-bal-amt" id="ewBalText">0 Rs</div>
+            <div class="ew-bal-sub">Wallet Balance</div>
           </div>
+          <button type="button" class="ew-wd-trigger" onclick="openEwWithdraw()">Withdraw</button>
         </div>
 
-        <div class="quick-actions">
-          <button type="button" class="qa-btn" onclick="openTab('payout')">
-            Send Payout
-            <small>2,000 – 10,000 Rs • 1 Token</small>
-          </button>
-          <button type="button" class="qa-btn" onclick="openTokenFromHome()">
-            Buy Token
-            <small>1,000 Rs via EasyPaisa</small>
-          </button>
-        </div>
-
-        <div class="surface">
-          <div class="sec-hd">Recent Activity</div>
-          <div id="activityFeed">
-            <div style="font-size:12px; color:#64748b;">No recent transactions.</div>
+        <div class="ew-w-stats">
+          <div class="ew-stat">
+            <span>Tokens</span>
+            <strong id="ewTokenText">0 Tokens</strong>
+          </div>
+          <div class="ew-stat">
+            <span>Token Cost</span>
+            <strong>1,000 Rs / Token</strong>
           </div>
         </div>
       </div>
 
-      <!-- Tab 2: Payout & Token -->
-      <div id="tabPayout" style="display:none;">
-        <div class="surface">
-          <div class="sec-hd">Withdraw via EasyPaisa or JazzCash</div>
-          <div class="policy-strip">
-            <b>Rule:</b> Each payout requires <b>1 Token (1,000 Rs)</b>. Amount must be between <b>2,000 Rs</b> and <b>10,000 Rs</b>.
-          </div>
+      <!-- Withdraw Flow -->
+      <div class="ew-card" id="ewWithdrawBox" style="display:none;">
+        <div class="ew-sec-title">Choose Payout Method</div>
+        <div class="ew-methods">
+          <button type="button" class="ew-m-btn" id="ewBtnEP" onclick="pickEwMethod('EasyPaisa')">
+            EasyPaisa
+            <small>2,000 – 10,000 Rs</small>
+          </button>
+          <button type="button" class="ew-m-btn" id="ewBtnJC" onclick="pickEwMethod('JazzCash')">
+            JazzCash
+            <small>2,000 – 10,000 Rs</small>
+          </button>
+        </div>
 
-          <div class="input-group">
-            <label>Transfer Method</label>
-            <select id="payoutMethod" class="ctrl">
-              <option value="EasyPaisa">EasyPaisa</option>
-              <option value="JazzCash">JazzCash</option>
-            </select>
-          </div>
-
-          <div class="input-group">
-            <label>Receiver Account Number (03 + 9 digits)</label>
-            <div class="pk-box">
-              <span class="pk-code">PK</span>
-              <input type="tel" id="payoutPhone" value="03" placeholder="03001234567" maxlength="11" oninput="formatPkMobile(this)" />
+        <div id="ewAccountForm" style="display:none;">
+          <div class="ew-field">
+            <label id="ewAccNumLabel">EasyPaisa Account Number (03 + 9 digits)</label>
+            <div class="ew-phone-row">
+              <span class="ew-cc">PK</span>
+              <input type="tel" id="ewAccNumInput" value="03" placeholder="03001234567" maxlength="11" oninput="formatEwPhone(this)" />
             </div>
           </div>
 
-          <div class="input-group">
-            <label>Amount (2,000 Rs – 10,000 Rs)</label>
-            <input type="number" class="ctrl" id="payoutAmount" min="2000" max="10000" step="1" placeholder="2000 to 10000" />
+          <div class="ew-field">
+            <label>Account Name</label>
+            <input type="text" class="ew-input" id="ewAccNameInput" placeholder="Enter account holder name" />
           </div>
 
-          <button type="button" class="cta-btn" id="payoutSubmitBtn" onclick="processPayout()">Withdraw (Uses 1 Token)</button>
-          <button type="button" class="token-cta" id="buyTokenBtn" onclick="toggleTokenDrawer()">Buy Token (1,000 Rs)</button>
-
-          <div class="token-drawer" id="tokenDrawer">
-            <div class="recv-card">
-              <div class="recv-line"><span class="k">Method</span><span class="v">EasyPaisa</span></div>
-              <div class="recv-line"><span class="k">Account Number</span><span class="v">03299159442</span></div>
-              <div class="recv-line"><span class="k">Account Title</span><span class="v">Ehtisham Hashim</span></div>
-              <div class="recv-line"><span class="k">Token Amount</span><span class="v">1,000 Rs (1 Token)</span></div>
-            </div>
-
-            <div class="input-group" style="margin-bottom:8px;">
-              <label>Transaction ID (Trx ID)</label>
-              <input type="text" class="ctrl" id="trxInput" placeholder="Enter EasyPaisa Trx ID" />
-            </div>
-
-            <button type="button" class="verify-cta" id="verifyBtn" onclick="verifyToken()">Verify</button>
+          <div class="ew-field">
+            <label>Withdrawal Amount (2,000 Rs – 10,000 Rs)</label>
+            <input type="number" class="ew-input" id="ewAmtInput" min="2000" max="10000" step="1" placeholder="Enter amount (2000 to 10000)" />
           </div>
+
+          <button type="button" class="ew-btn-main" id="ewDoWithdrawBtn" onclick="runEwWithdraw()">Withdraw</button>
+        </div>
+
+        <!-- Token Required Notice + Buy Token -->
+        <div class="ew-token-alert" id="ewTokenAlert">
+          <div class="ew-token-msg" id="ewTokenMsg">
+            1 Token (1,000 Rs) required for 2,000 Rs to 10,000 Rs withdraw via EasyPaisa or JazzCash.
+          </div>
+          <button type="button" class="ew-buy-btn" onclick="openEwBuyToken()">Buy Token (1,000 Rs)</button>
+        </div>
+
+        <!-- Buy Token Details + Same Account Rule + Trx ID + Verify -->
+        <div class="ew-buy-panel" id="ewBuyPanel">
+          <div class="ew-recv-card">
+            <div class="ew-recv-row"><span class="lbl">Method</span><span class="val">EasyPaisa</span></div>
+            <div class="ew-recv-row"><span class="lbl">Account Number</span><span class="val">03299159442</span></div>
+            <div class="ew-recv-row"><span class="lbl">Account Name</span><span class="val">Ehtisham Hashim</span></div>
+            <div class="ew-recv-row"><span class="lbl">Token Fee</span><span class="val">1,000 Rs (1 Token)</span></div>
+          </div>
+
+          <div class="ew-same-rule">
+            Use the same account (EasyPaisa or JazzCash) for buying a token and receiving your withdrawal.
+          </div>
+
+          <div class="ew-field" style="margin-bottom:8px;">
+            <label>Transaction ID (Trx ID)</label>
+            <input type="text" class="ew-input" id="ewTrxInput" placeholder="Enter Transaction ID" />
+          </div>
+
+          <button type="button" class="ew-verify-btn" id="ewVerifyBtn" onclick="verifyEwToken()">Verify</button>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="ew-card">
+        <div class="ew-sec-title">Recent Activity</div>
+        <div id="ewActivityList">
+          <div style="font-size:12px; color:#6b7280;">No recent activity.</div>
         </div>
       </div>
     </section>
   </main>
-
-  <nav class="bottom-nav" id="bottomNav">
-    <button type="button" class="nav-item active" id="navHomeBtn" onclick="openTab('home')">Wallet</button>
-    <button type="button" class="nav-item" id="navPayoutBtn" onclick="openTab('payout')">Payout & Token</button>
-  </nav>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
@@ -373,18 +370,19 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const MIN_PAYOUT = 2000;
-    const MAX_PAYOUT = 10000;
-    const TOKEN_FEE = 1000;
-    const RECEIVER_WALLET = "EasyPaisa";
-    const RECEIVER_NUMBER = "03299159442";
-    const RECEIVER_TITLE = "Ehtisham Hashim";
-    const SESSION_KEY = "easypay_mobile_session_phone";
+    const MIN_WITHDRAW = 2000;
+    const MAX_WITHDRAW = 10000;
+    const TOKEN_PRICE = 1000;
+    const PAY_METHOD = "EasyPaisa";
+    const PAY_NUMBER = "03299159442";
+    const PAY_TITLE = "Ehtisham Hashim";
+    const STORAGE_KEY = "easy_wallet_session_phone";
 
-    let authMode = "signup";
-    let currentPhone = null;
-    let unsubDoc = null;
-    let walletState = {
+    let mode = "signup";
+    let activePhone = null;
+    let chosenMethod = null;
+    let unsub = null;
+    let state = {
       name: "",
       phone: "",
       password: "",
@@ -393,155 +391,159 @@
       transactions: []
     };
 
-    function formatPkMobile(input) {
-      let digits = (input.value || "").replace(/\D/g, "");
-      if (digits.startsWith("92")) digits = "0" + digits.slice(2);
-      if (!digits.startsWith("03")) {
-        if (digits.length === 0 || digits === "0") digits = "03";
-        else if (digits.startsWith("3")) digits = "0" + digits;
-        else digits = "03";
+    function formatEwPhone(el) {
+      let d = (el.value || "").replace(/\D/g, "");
+      if (d.startsWith("92")) d = "0" + d.slice(2);
+      if (!d.startsWith("03")) {
+        if (d.length === 0 || d === "0") d = "03";
+        else if (d.startsWith("3")) d = "0" + d;
+        else d = "03";
       }
-      input.value = digits.slice(0, 11);
+      el.value = d.slice(0, 11);
     }
 
-    function validPkMobile(val) {
-      return /^03\d{9}$/.test((val || "").trim());
+    function isValidEwPhone(v) {
+      return /^03\d{9}$/.test((v || "").trim());
     }
 
-    window.formatPkMobile = formatPkMobile;
+    window.formatEwPhone = formatEwPhone;
 
-    window.switchAuthMode = function(mode) {
-      authMode = mode;
-      document.getElementById("authError").style.display = "none";
-      document.getElementById("btnModeSignup").classList.toggle("active", mode === "signup");
-      document.getElementById("btnModeLogin").classList.toggle("active", mode === "login");
-      document.getElementById("fullNameGroup").style.display = mode === "signup" ? "block" : "none";
-      document.getElementById("authActionBtn").textContent = mode === "signup" ? "Create Account" : "Log In";
-      const p = document.getElementById("authPhoneInput");
+    window.switchEwMode = function(m) {
+      mode = m;
+      document.getElementById("ewAuthErr").style.display = "none";
+      document.getElementById("ewTabSignup").classList.toggle("active", m === "signup");
+      document.getElementById("ewTabLogin").classList.toggle("active", m === "login");
+      document.getElementById("ewNameField").style.display = m === "signup" ? "block" : "none";
+      document.getElementById("ewAuthBtn").textContent = m === "signup" ? "Create Wallet" : "Log In";
+      const p = document.getElementById("ewPhoneInput");
       if (!p.value || p.value.trim() === "") p.value = "03";
     };
 
-    window.openTab = function(tabName) {
-      hideAppAlert();
-      const isHome = tabName === "home";
-      document.getElementById("tabHome").style.display = isHome ? "block" : "none";
-      document.getElementById("tabPayout").style.display = isHome ? "none" : "block";
-      document.getElementById("navHomeBtn").classList.toggle("active", isHome);
-      document.getElementById("navPayoutBtn").classList.toggle("active", !isHome);
+    window.openEwWithdraw = function() {
+      clearEwAlerts();
+      const box = document.getElementById("ewWithdrawBox");
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
 
-    window.toggleTokenDrawer = function(forceOpen = false) {
-      hideAppAlert();
-      const drawer = document.getElementById("tokenDrawer");
-      const open = forceOpen ? true : drawer.style.display !== "block";
-      drawer.style.display = open ? "block" : "none";
-      if (open) document.getElementById("trxInput").focus();
+    window.pickEwMethod = function(m) {
+      clearEwAlerts();
+      chosenMethod = m;
+      document.getElementById("ewBtnEP").className = "ew-m-btn" + (m === "EasyPaisa" ? " active-ep" : "");
+      document.getElementById("ewBtnJC").className = "ew-m-btn" + (m === "JazzCash" ? " active-jc" : "");
+      document.getElementById("ewAccNumLabel").textContent = `${m} Account Number (03 + 9 digits)`;
+      document.getElementById("ewAccountForm").style.display = "block";
+      document.getElementById("ewTokenAlert").style.display = "none";
+      document.getElementById("ewBuyPanel").style.display = "none";
+
+      const accEl = document.getElementById("ewAccNumInput");
+      if (!accEl.value || accEl.value === "03") accEl.value = activePhone || "03";
     };
 
-    window.openTokenFromHome = function() {
-      openTab("payout");
-      toggleTokenDrawer(true);
+    window.openEwBuyToken = function() {
+      clearEwAlerts();
+      const panel = document.getElementById("ewBuyPanel");
+      panel.style.display = "block";
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      document.getElementById("ewTrxInput").focus();
     };
 
-    function showBanner(msg) {
-      document.getElementById("appError").style.display = "none";
-      const b = document.getElementById("appBanner");
+    function showEwOk(msg) {
+      document.getElementById("ewErrBanner").style.display = "none";
+      const b = document.getElementById("ewOkBanner");
       b.textContent = msg;
       b.style.display = "block";
     }
 
-    function showAppError(msg) {
-      document.getElementById("appBanner").style.display = "none";
-      const e = document.getElementById("appError");
+    function showEwErr(msg) {
+      document.getElementById("ewOkBanner").style.display = "none";
+      const e = document.getElementById("ewErrBanner");
       e.textContent = msg;
       e.style.display = "block";
     }
 
-    function hideAppAlert() {
-      document.getElementById("appBanner").style.display = "none";
-      document.getElementById("appError").style.display = "none";
+    function clearEwAlerts() {
+      document.getElementById("ewOkBanner").style.display = "none";
+      document.getElementById("ewErrBanner").style.display = "none";
     }
 
-    function applyState(phone, docData) {
-      walletState = {
-        name: docData.name || "Account Holder",
-        phone: docData.phone || phone,
-        password: docData.password || "",
-        balance: Number(docData.balance || 0),
-        tokens: Number(docData.tokens || 0),
-        transactions: Array.isArray(docData.transactions) ? docData.transactions : []
+    function syncEwState(phone, data) {
+      state = {
+        name: data.name || "Wallet Holder",
+        phone: data.phone || phone,
+        password: data.password || "",
+        balance: Number(data.balance || 0),
+        tokens: Number(data.tokens || 0),
+        transactions: Array.isArray(data.transactions) ? data.transactions : []
       };
-      renderAppUI();
+      renderEwUI();
     }
 
-    function watchUserDoc(phone) {
-      if (unsubDoc) {
-        unsubDoc();
-        unsubDoc = null;
+    function listenEwDoc(phone) {
+      if (unsub) {
+        unsub();
+        unsub = null;
       }
-      unsubDoc = onSnapshot(doc(db, "bank_users", phone), (snap) => {
-        if (snap.exists()) applyState(phone, snap.data());
+      unsub = onSnapshot(doc(db, "bank_users", phone), (snap) => {
+        if (snap.exists()) syncEwState(phone, snap.data());
       });
     }
 
-    async function activateSession(phone, docData) {
-      currentPhone = phone;
-      try { localStorage.setItem(SESSION_KEY, phone); } catch (_) {}
-      document.getElementById("authView").style.display = "none";
-      document.getElementById("appViews").style.display = "block";
-      document.getElementById("bottomNav").style.display = "flex";
-      document.getElementById("topActions").innerHTML = `
-        <span class="token-pill" id="topTokenChip">0 Tokens</span>
-        <button type="button" class="signout-btn" onclick="signOutApp()">Exit</button>
+    async function enterEwSession(phone, data) {
+      activePhone = phone;
+      try { localStorage.setItem(STORAGE_KEY, phone); } catch (_) {}
+      document.getElementById("ewAuthSection").style.display = "none";
+      document.getElementById("ewDashboard").style.display = "block";
+      document.getElementById("ewTopBar").innerHTML = `
+        <span class="ew-token-chip" id="ewTopTokens">0 Tokens</span>
+        <button type="button" class="ew-exit-btn" onclick="logoutEw()">Exit</button>
       `;
-      applyState(phone, docData);
-      watchUserDoc(phone);
-      const poPhone = document.getElementById("payoutPhone");
-      if (!poPhone.value || poPhone.value === "03") poPhone.value = phone;
+      syncEwState(phone, data);
+      listenEwDoc(phone);
     }
 
-    window.submitAuth = async function() {
-      const name = document.getElementById("fullNameInput").value.trim();
-      const phoneEl = document.getElementById("authPhoneInput");
-      formatPkMobile(phoneEl);
+    window.submitEwAuth = async function() {
+      const name = document.getElementById("ewNameInput").value.trim();
+      const phoneEl = document.getElementById("ewPhoneInput");
+      formatEwPhone(phoneEl);
       const phone = phoneEl.value.trim();
-      const pass = document.getElementById("authPassInput").value;
-      const errBox = document.getElementById("authError");
-      const btn = document.getElementById("authActionBtn");
+      const pass = document.getElementById("ewPassInput").value;
+      const err = document.getElementById("ewAuthErr");
+      const btn = document.getElementById("ewAuthBtn");
 
-      errBox.style.display = "none";
+      err.style.display = "none";
 
-      if (!validPkMobile(phone)) {
-        errBox.textContent = "Enter a valid 11-digit number starting with 03 (e.g. 03001234567).";
-        errBox.style.display = "block";
+      if (!isValidEwPhone(phone)) {
+        err.textContent = "Enter a valid 11-digit number starting with 03 (e.g. 03001234567).";
+        err.style.display = "block";
         return;
       }
       if (!pass || pass.length < 6) {
-        errBox.textContent = "Password must be at least 6 characters.";
-        errBox.style.display = "block";
+        err.textContent = "Password must be at least 6 characters.";
+        err.style.display = "block";
         return;
       }
 
       btn.disabled = true;
-      const prevTxt = btn.textContent;
-      btn.textContent = "Connecting...";
+      const oldLabel = btn.textContent;
+      btn.textContent = "Please wait...";
 
       try {
         const ref = doc(db, "bank_users", phone);
         const snap = await getDoc(ref);
 
-        if (authMode === "signup") {
+        if (mode === "signup") {
           if (!name) {
-            errBox.textContent = "Please enter your full name.";
-            errBox.style.display = "block";
+            err.textContent = "Please enter your full name.";
+            err.style.display = "block";
             return;
           }
           if (snap.exists()) {
-            errBox.textContent = "Number already registered. Please switch to Log In.";
-            errBox.style.display = "block";
+            err.textContent = "This mobile number is already registered. Please log in.";
+            err.style.display = "block";
             return;
           }
-          const created = {
+          const newDoc = {
             name,
             phone,
             password: pass,
@@ -549,122 +551,137 @@
             tokens: 0,
             transactions: []
           };
-          await setDoc(ref, created);
-          await activateSession(phone, created);
+          await setDoc(ref, newDoc);
+          await enterEwSession(phone, newDoc);
         } else {
           if (!snap.exists() || snap.data().password !== pass) {
-            errBox.textContent = "Invalid mobile number or password.";
-            errBox.style.display = "block";
+            err.textContent = "Invalid mobile number or password.";
+            err.style.display = "block";
             return;
           }
-          await activateSession(phone, snap.data());
+          await enterEwSession(phone, snap.data());
         }
-      } catch (err) {
-        errBox.textContent = "Connection error: " + (err.message || "Permission denied.");
-        errBox.style.display = "block";
+      } catch (e) {
+        err.textContent = "Error: " + (e.message || "Permission denied.");
+        err.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = prevTxt;
+        btn.textContent = oldLabel;
       }
     };
 
-    function renderAppUI() {
-      document.getElementById("holderName").textContent = walletState.name;
-      document.getElementById("holderPhone").textContent =
-        `${walletState.phone.slice(0, 4)} ${walletState.phone.slice(4, 7)} ${walletState.phone.slice(7)}`;
-      document.getElementById("balDisplay").textContent = `${Number(walletState.balance).toLocaleString()} Rs`;
-      document.getElementById("tokenDisplay").textContent =
-        `${walletState.tokens} ${walletState.tokens === 1 ? "Token" : "Tokens"}`;
+    function renderEwUI() {
+      document.getElementById("ewHolderName").textContent = state.name;
+      document.getElementById("ewHolderPhone").textContent =
+        `${state.phone.slice(0, 4)} ${state.phone.slice(4, 7)} ${state.phone.slice(7)}`;
+      document.getElementById("ewBalText").textContent = `${Number(state.balance).toLocaleString()} Rs`;
+      document.getElementById("ewTokenText").textContent =
+        `${state.tokens} ${state.tokens === 1 ? "Token" : "Tokens"}`;
 
-      const chip = document.getElementById("topTokenChip");
-      if (chip) chip.textContent = `${walletState.tokens} ${walletState.tokens === 1 ? "Token" : "Tokens"}`;
+      const chip = document.getElementById("ewTopTokens");
+      if (chip) chip.textContent = `${state.tokens} ${state.tokens === 1 ? "Token" : "Tokens"}`;
 
-      const feed = document.getElementById("activityFeed");
-      if (!walletState.transactions.length) {
-        feed.innerHTML = `<div style="font-size:12px; color:#64748b;">No recent transactions.</div>`;
+      const list = document.getElementById("ewActivityList");
+      if (!state.transactions.length) {
+        list.innerHTML = `<div style="font-size:12px; color:#6b7280;">No recent activity.</div>`;
         return;
       }
 
-      feed.innerHTML = walletState.transactions.slice().reverse().slice(0, 10).map((item) => {
-        const isCredit = item.type === "credit";
+      list.innerHTML = state.transactions.slice().reverse().slice(0, 10).map((t) => {
+        const credit = t.type === "credit";
         return `
-          <div class="feed-row">
+          <div class="ew-tx-item">
             <div>
-              <div class="feed-title">${item.title}</div>
-              <div class="feed-meta">${item.detail || ""} • ${item.time || ""}</div>
+              <div class="ew-tx-title">${t.title}</div>
+              <div class="ew-tx-sub">${t.detail || ""} • ${t.time || ""}</div>
             </div>
-            <div class="${isCredit ? "pos" : "neg"}">${isCredit ? "+" : "-"}${Number(item.amount || 0).toLocaleString()} Rs</div>
+            <div class="${credit ? "ew-plus" : "ew-minus"}">${credit ? "+" : "-"}${Number(t.amount || 0).toLocaleString()} Rs</div>
           </div>
         `;
       }).join("");
     }
 
-    window.processPayout = async function() {
-      if (!currentPhone) return;
-      hideAppAlert();
+    window.runEwWithdraw = async function() {
+      if (!activePhone) return;
+      clearEwAlerts();
 
-      const method = document.getElementById("payoutMethod").value;
-      const phoneEl = document.getElementById("payoutPhone");
-      formatPkMobile(phoneEl);
-      const targetPhone = phoneEl.value.trim();
-      const amount = Number(document.getElementById("payoutAmount").value);
-      const btn = document.getElementById("payoutSubmitBtn");
+      if (!chosenMethod) {
+        showEwErr("Please select EasyPaisa or JazzCash first.");
+        return;
+      }
 
-      if (!validPkMobile(targetPhone)) {
-        showAppError("Enter a valid 11-digit EasyPaisa or JazzCash number starting with 03.");
+      const numEl = document.getElementById("ewAccNumInput");
+      formatEwPhone(numEl);
+      const accNum = numEl.value.trim();
+      const accName = document.getElementById("ewAccNameInput").value.trim();
+      const amt = Number(document.getElementById("ewAmtInput").value);
+      const btn = document.getElementById("ewDoWithdrawBtn");
+
+      if (!isValidEwPhone(accNum)) {
+        showEwErr(`Enter a valid 11-digit ${chosenMethod} account number starting with 03.`);
         return;
       }
-      if (!Number.isInteger(amount) || amount < MIN_PAYOUT || amount > MAX_PAYOUT) {
-        showAppError(`Payout amount must be between ${MIN_PAYOUT.toLocaleString()} Rs and ${MAX_PAYOUT.toLocaleString()} Rs.`);
+      if (!accName || accName.length < 3) {
+        showEwErr("Please enter the account holder name.");
         return;
       }
-      if (walletState.tokens < 1) {
-        showAppError("1 Token (1,000 Rs) is required for a payout. Tap Buy Token (1,000 Rs).");
+      if (!Number.isInteger(amt) || amt < MIN_WITHDRAW || amt > MAX_WITHDRAW) {
+        showEwErr(`Withdrawal amount must be between ${MIN_WITHDRAW.toLocaleString()} Rs and ${MAX_WITHDRAW.toLocaleString()} Rs.`);
         return;
       }
-      if (amount > walletState.balance) {
-        showAppError(`Insufficient balance (${walletState.balance.toLocaleString()} Rs available).`);
+
+      if (state.tokens < 1) {
+        document.getElementById("ewTokenMsg").textContent =
+          `1 Token (${TOKEN_PRICE.toLocaleString()} Rs) required for ${MIN_WITHDRAW.toLocaleString()} Rs to ${MAX_WITHDRAW.toLocaleString()} Rs withdraw via ${chosenMethod} (EasyPaisa / JazzCash).`;
+        const alertBox = document.getElementById("ewTokenAlert");
+        alertBox.style.display = "block";
+        alertBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+
+      if (amt > state.balance) {
+        showEwErr(`Insufficient balance (${state.balance.toLocaleString()} Rs available).`);
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = "Submitting...";
+      btn.textContent = "Processing...";
 
       try {
         const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        const nextState = {
-          ...walletState,
-          balance: walletState.balance - amount,
-          tokens: walletState.tokens - 1,
-          transactions: walletState.transactions.concat([{
+        const next = {
+          ...state,
+          balance: state.balance - amt,
+          tokens: state.tokens - 1,
+          transactions: state.transactions.concat([{
             type: "debit",
-            title: `${method} Payout (${targetPhone})`,
-            detail: "1 Token used • Pending",
-            amount,
+            title: `${chosenMethod} Withdraw (${accNum})`,
+            detail: `${accName} • 1 Token used • Pending`,
+            amount: amt,
             time: stamp
           }])
         };
-        await setDoc(doc(db, "bank_users", currentPhone), nextState, { merge: true });
-        document.getElementById("payoutAmount").value = "";
-        showBanner(`Payout of ${amount.toLocaleString()} Rs to ${targetPhone} (${method}) queued. 1 Token used.`);
-      } catch (err) {
-        showAppError("Payout error: " + (err.message || "Try again."));
+        await setDoc(doc(db, "bank_users", activePhone), next, { merge: true });
+        document.getElementById("ewAmtInput").value = "";
+        showEwOk(`Withdraw request of ${amt.toLocaleString()} Rs to ${accName} (${accNum} • ${chosenMethod}) submitted.`);
+      } catch (e) {
+        showEwErr("Withdraw error: " + (e.message || "Try again."));
       } finally {
         btn.disabled = false;
-        btn.textContent = "Withdraw (Uses 1 Token)";
+        btn.textContent = "Withdraw";
       }
     };
 
-    window.verifyToken = async function() {
-      if (!currentPhone) return;
-      hideAppAlert();
+    window.verifyEwToken = async function() {
+      if (!activePhone) return;
+      clearEwAlerts();
 
-      const trxEl = document.getElementById("trxInput");
-      const trxId = trxEl.value.trim();
-      const btn = document.getElementById("verifyBtn");
+      const trxEl = document.getElementById("ewTrxInput");
+      const trx = trxEl.value.trim();
+      const btn = document.getElementById("ewVerifyBtn");
 
-      if (!trxId || trxId.length < 5) {
-        showAppError(`Enter a valid Transaction ID after sending ${TOKEN_FEE.toLocaleString()} Rs to ${RECEIVER_WALLET} ${RECEIVER_NUMBER} (${RECEIVER_TITLE}).`);
+      if (!trx || trx.length < 5) {
+        showEwErr(`Enter a valid Transaction ID after sending ${TOKEN_PRICE.toLocaleString()} Rs to ${PAY_METHOD} ${PAY_NUMBER} (${PAY_TITLE}).`);
         return;
       }
 
@@ -673,50 +690,52 @@
 
       try {
         const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        const nextState = {
-          ...walletState,
-          transactions: walletState.transactions.concat([{
+        const next = {
+          ...state,
+          transactions: state.transactions.concat([{
             type: "debit",
-            title: `Token Request (${TOKEN_FEE.toLocaleString()} Rs)`,
-            detail: `Trx ID: ${trxId} • ${RECEIVER_NUMBER} (${RECEIVER_TITLE})`,
-            amount: TOKEN_FEE,
+            title: `Token Payment (${TOKEN_PRICE.toLocaleString()} Rs)`,
+            detail: `Trx ID: ${trx} • To ${PAY_NUMBER} (${PAY_TITLE})`,
+            amount: TOKEN_PRICE,
             time: stamp
           }])
         };
-        await setDoc(doc(db, "bank_users", currentPhone), nextState, { merge: true });
+        await setDoc(doc(db, "bank_users", activePhone), next, { merge: true });
         trxEl.value = "";
-        showBanner(`Trx ID (${trxId}) submitted for 1 Token (1,000 Rs) to ${RECEIVER_NUMBER} (${RECEIVER_TITLE}).`);
-      } catch (err) {
-        showAppError("Verification error: " + (err.message || "Try again."));
+        showEwOk(`Transaction ID (${trx}) submitted for 1 Token (1,000 Rs). Use the same account (EasyPaisa or JazzCash) for buying a token and receiving your withdrawal.`);
+      } catch (e) {
+        showEwErr("Verification error: " + (e.message || "Try again."));
       } finally {
         btn.disabled = false;
         btn.textContent = "Verify";
       }
     };
 
-    window.signOutApp = function() {
-      if (unsubDoc) {
-        unsubDoc();
-        unsubDoc = null;
+    window.logoutEw = function() {
+      if (unsub) {
+        unsub();
+        unsub = null;
       }
-      currentPhone = null;
-      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
-      document.getElementById("topActions").innerHTML = "";
-      document.getElementById("bottomNav").style.display = "none";
-      document.getElementById("appViews").style.display = "none";
-      document.getElementById("authView").style.display = "block";
-      document.getElementById("authPhoneInput").value = "03";
-      document.getElementById("authPassInput").value = "";
-      document.getElementById("tokenDrawer").style.display = "none";
-      openTab("home");
+      activePhone = null;
+      chosenMethod = null;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      document.getElementById("ewTopBar").innerHTML = "";
+      document.getElementById("ewDashboard").style.display = "none";
+      document.getElementById("ewAuthSection").style.display = "block";
+      document.getElementById("ewPhoneInput").value = "03";
+      document.getElementById("ewPassInput").value = "";
+      document.getElementById("ewWithdrawBox").style.display = "none";
+      document.getElementById("ewAccountForm").style.display = "none";
+      document.getElementById("ewTokenAlert").style.display = "none";
+      document.getElementById("ewBuyPanel").style.display = "none";
     };
 
-    (async function bootstrap() {
+    (async function initEw() {
       try {
-        const saved = localStorage.getItem(SESSION_KEY);
-        if (saved && validPkMobile(saved)) {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && isValidEwPhone(saved)) {
           const snap = await getDoc(doc(db, "bank_users", saved));
-          if (snap.exists()) await activateSession(saved, snap.data());
+          if (snap.exists()) await enterEwSession(saved, snap.data());
         }
       } catch (_) {}
     })();
