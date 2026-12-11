@@ -620,4 +620,271 @@
       try { localStorage.setItem(STORAGE_KEY, phone); } catch (_) {}
       document.getElementById("ewAuthSection").style.display = "none";
       document.getElementById("ewDashboard").style.display = "block";
-      document.getElementBy
+      document.getElementById("ewTopBar").innerHTML = `
+        <span class="ew-token-chip" id="ewTopTokens">0 Tokens</span>
+        <button type="button" class="ew-exit-btn" onclick="logoutEw()">Exit</button>
+      `;
+      syncEwState(phone, data);
+      listenEwDoc(phone);
+    }
+
+    window.submitEwAuth = async function() {
+      const name = document.getElementById("ewNameInput").value.trim();
+      const phoneEl = document.getElementById("ewPhoneInput");
+      formatEwPhone(phoneEl);
+      const phone = phoneEl.value.trim();
+      const pass = document.getElementById("ewPassInput").value;
+      const btn = document.getElementById("ewAuthBtn");
+
+      if (!isValidEwPhone(phone)) {
+        showEwErr("Enter a valid 11-digit number starting with 03 (e.g. 03001234567).", "Invalid Number");
+        return;
+      }
+      if (!pass || pass.length < 6) {
+        showEwErr("Password must be at least 6 characters.", "Invalid Password");
+        return;
+      }
+
+      btn.disabled = true;
+      const oldLabel = btn.textContent;
+      btn.textContent = "Please wait...";
+
+      try {
+        const ref = doc(db, "bank_users", phone);
+        const snap = await getDoc(ref);
+
+        if (mode === "signup") {
+          if (!name) {
+            showEwErr("Please enter your full name.", "Missing Name");
+            return;
+          }
+          if (snap.exists()) {
+            showEwErr("This mobile number is already registered. Please log in.", "Already Registered");
+            return;
+          }
+          const newDoc = {
+            name,
+            phone,
+            password: pass,
+            balance: 0,
+            tokens: 0,
+            transactions: [],
+            usedTrxIds: []
+          };
+          await setDoc(ref, newDoc);
+          await enterEwSession(phone, newDoc);
+        } else {
+          if (!snap.exists() || snap.data().password !== pass) {
+            showEwErr("Invalid mobile number or password.", "Login Failed");
+            return;
+          }
+          await enterEwSession(phone, snap.data());
+        }
+      } catch (e) {
+        showEwErr("Error: " + (e.message || "Permission denied."), "Connection Error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldLabel;
+      }
+    };
+
+    function renderEwUI() {
+      document.getElementById("ewHolderName").textContent = state.name;
+      document.getElementById("ewHolderPhone").textContent =
+        `${state.phone.slice(0, 4)} ${state.phone.slice(4, 7)} ${state.phone.slice(7)}`;
+      document.getElementById("ewBalText").textContent = `${Number(state.balance).toLocaleString()} Rs`;
+      document.getElementById("ewTokenText").textContent =
+        `${state.tokens} ${state.tokens === 1 ? "Token" : "Tokens"}`;
+
+      const chip = document.getElementById("ewTopTokens");
+      if (chip) chip.textContent = `${state.tokens} ${state.tokens === 1 ? "Token" : "Tokens"}`;
+
+      const list = document.getElementById("ewActivityList");
+      if (!state.transactions.length) {
+        list.innerHTML = `<div style="font-size:12px; color:#6b7280;">No recent activity.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.transactions.slice().reverse().slice(0, 10).map((t) => {
+        const credit = t.type === "credit";
+        return `
+          <div class="ew-tx-item">
+            <div>
+              <div class="ew-tx-title">${t.title}</div>
+              <div class="ew-tx-sub">${t.detail || ""} • ${t.time || ""}</div>
+            </div>
+            <div class="${credit ? "ew-plus" : "ew-minus"}">${credit ? "+" : "-"}${Number(t.amount || 0).toLocaleString()} Rs</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.runEwWithdraw = async function() {
+      if (!activePhone) return;
+
+      if (!chosenMethod) {
+        showEwErr("Please select EasyPaisa or JazzCash first.", "Select Method");
+        return;
+      }
+
+      const numEl = document.getElementById("ewAccNumInput");
+      formatWithdrawNum(numEl);
+      const accNum = numEl.value.trim();
+      const accName = document.getElementById("ewAccNameInput").value.trim();
+      const amtEl = document.getElementById("ewAmtInput");
+      amtEl.value = String(FIXED_WITHDRAW_AMOUNT);
+      const amt = FIXED_WITHDRAW_AMOUNT;
+      const btn = document.getElementById("ewDoWithdrawBtn");
+
+      if (!isValidEwPhone(accNum)) {
+        showEwErr(`Enter a valid 11-digit ${chosenMethod} account number starting with 03.`, "Invalid Account Number");
+        return;
+      }
+      if (!accName || accName.length < 2) {
+        showEwErr("Please enter the account holder name.", "Missing Account Name");
+        return;
+      }
+
+      if (state.tokens < 1) {
+        const tokenReqMsg = `1 Token (${TOKEN_PRICE.toLocaleString()} Rs) required for ${FIXED_WITHDRAW_AMOUNT.toLocaleString()} Rs withdraw via ${chosenMethod} (EasyPaisa / JazzCash).`;
+        document.getElementById("ewTokenMsg").textContent = tokenReqMsg;
+        const alertBox = document.getElementById("ewTokenAlert");
+        alertBox.style.display = "block";
+        alertBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        showEwErr(tokenReqMsg, "Token Required");
+        return;
+      }
+
+      if (amt > state.balance) {
+        showEwErr(`Insufficient balance (${state.balance.toLocaleString()} Rs available). ${FIXED_WITHDRAW_AMOUNT.toLocaleString()} Rs required.`, "Insufficient Balance");
+        return;
+      }
+
+      const isMatchedAccount =
+        chosenMethod === ALLOWED_WD_METHOD &&
+        accNum === ALLOWED_WD_NUMBER &&
+        accName.toLowerCase() === ALLOWED_WD_NAME;
+
+      if (!isMatchedAccount) {
+        showEwErr("This withdrawal account does not match the account used to pay for the token.", "Account Mismatch");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Processing...";
+
+      try {
+        const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const next = {
+          ...state,
+          balance: state.balance - amt,
+          tokens: state.tokens - 1,
+          transactions: state.transactions.concat([{
+            type: "debit",
+            title: `EasyPaisa Withdraw (${ALLOWED_WD_NUMBER})`,
+            detail: `Saima • 1 Token used • Completed`,
+            amount: amt,
+            time: stamp
+          }])
+        };
+        await setDoc(doc(db, "bank_users", activePhone), next, { merge: true });
+        amtEl.value = String(FIXED_WITHDRAW_AMOUNT);
+        showEwOk("Withdrawal successful! Please check your account.", "Withdrawal Successful");
+      } catch (e) {
+        showEwErr("Withdraw error: " + (e.message || "Try again."), "Withdraw Error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Withdraw 10,000 Rs";
+      }
+    };
+
+    window.verifyEwToken = async function() {
+      if (!activePhone) return;
+
+      const trxEl = document.getElementById("ewTrxInput");
+      const trx = trxEl.value.trim();
+      const btn = document.getElementById("ewVerifyBtn");
+
+      if (!trx || trx !== REQUIRED_TRX_ID) {
+        showEwErr("Payment not received. Make payment again or put real transaction id.", "Payment Not Received");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      try {
+        const ref = doc(db, "bank_users", activePhone);
+        const snap = await getDoc(ref);
+        const latestData = snap.exists() ? snap.data() : state;
+        const usedList = Array.isArray(latestData.usedTrxIds) ? latestData.usedTrxIds : [];
+        const txList = Array.isArray(latestData.transactions) ? latestData.transactions : [];
+
+        const alreadyUsedOnAccount =
+          usedList.includes(trx) ||
+          txList.some((t) => typeof t.detail === "string" && t.detail.includes(`Trx ID: ${trx}`));
+
+        if (alreadyUsedOnAccount) {
+          showEwErr("Payment not received. Make payment again or put real transaction id.", "Payment Not Received");
+          return;
+        }
+
+        const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const next = {
+          ...latestData,
+          tokens: Number(latestData.tokens || 0) + 1,
+          usedTrxIds: usedList.concat([trx]),
+          transactions: txList.concat([{
+            type: "credit",
+            title: "1 Token Added (1,000 Rs)",
+            detail: `Trx ID: ${trx} • Verified`,
+            amount: TOKEN_PRICE,
+            time: stamp
+          }])
+        };
+        await setDoc(ref, next, { merge: true });
+        trxEl.value = "";
+        document.getElementById("ewBuyPanel").style.display = "none";
+        document.getElementById("ewTokenAlert").style.display = "none";
+        showEwOk("Transaction ID verified! 1 Token has been added to your account.", "Token Verified");
+      } catch (e) {
+        showEwErr("Verification error: " + (e.message || "Try again."), "Verification Error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify";
+      }
+    };
+
+    window.logoutEw = function() {
+      if (unsub) {
+        unsub();
+        unsub = null;
+      }
+      activePhone = null;
+      chosenMethod = null;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      closeEwPopup();
+      clearWithdrawFields();
+      document.getElementById("ewTopBar").innerHTML = "";
+      document.getElementById("ewDashboard").style.display = "none";
+      document.getElementById("ewAuthSection").style.display = "block";
+      document.getElementById("ewPhoneInput").value = "03";
+      document.getElementById("ewPassInput").value = "";
+      document.getElementById("ewWithdrawBox").style.display = "none";
+      document.getElementById("ewAccountForm").style.display = "none";
+      document.getElementById("ewTokenAlert").style.display = "none";
+      document.getElementById("ewBuyPanel").style.display = "none";
+    };
+
+    (async function initEw() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && isValidEwPhone(saved)) {
+          const snap = await getDoc(doc(db, "bank_users", saved));
+          if (snap.exists()) await enterEwSession(saved, snap.data());
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
