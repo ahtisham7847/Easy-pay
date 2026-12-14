@@ -138,9 +138,23 @@
       padding: 12px; color: #111827; font-size: 13px; font-weight: 800;
       cursor: pointer; text-align: center;
     }
+    .ew-m-btn.full-span { grid-column: 1 / -1; }
     .ew-m-btn small { display: block; font-size: 10.5px; font-weight: 600; color: #64748b; margin-top: 2px; }
     .ew-m-btn.active-ep { background: #ecfdf5; border-color: #059669; color: #065f46; }
     .ew-m-btn.active-jc { background: #fffbeb; border-color: #d97706; color: #92400e; }
+    .ew-m-btn.active-jcb { background: #eff6ff; border-color: #2563eb; color: #1e40af; }
+
+    .ew-jcb-note {
+      display: none;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 9px 11px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
 
     /* Token Notice + Buy Token */
     .ew-token-alert {
@@ -363,12 +377,20 @@
         <div class="ew-methods">
           <button type="button" class="ew-m-btn" id="ewBtnEP" onclick="pickEwMethod('EasyPaisa')">
             EasyPaisa
-            <small>10,000 Rs Fixed</small>
+            <small>10,000 Rs • 1 Token</small>
           </button>
           <button type="button" class="ew-m-btn" id="ewBtnJC" onclick="pickEwMethod('JazzCash')">
             JazzCash
-            <small>10,000 Rs Fixed</small>
+            <small>10,000 Rs • 1 Token</small>
           </button>
+          <button type="button" class="ew-m-btn full-span" id="ewBtnJCB" onclick="pickEwMethod('JazzCash Business')">
+            JazzCash Business (Tax Filer)
+            <small>10,000 Rs Fixed • Free (No Token Required)</small>
+          </button>
+        </div>
+
+        <div class="ew-jcb-note" id="ewJcbNote">
+          Token-free withdrawal is only available for verified JazzCash Business accounts registered as FBR Active Taxpayers (Tax Filers).
         </div>
 
         <div id="ewAccountForm" style="display:none;">
@@ -381,7 +403,7 @@
           </div>
 
           <div class="ew-field">
-            <label>Account Name</label>
+            <label id="ewAccNameLabel">Account Name</label>
             <input type="text" class="ew-input" id="ewAccNameInput" placeholder="Enter account holder name" />
           </div>
 
@@ -398,20 +420,36 @@
           <div class="ew-token-msg" id="ewTokenMsg">
             1 Token (1,000 Rs) required for 10,000 Rs withdraw via EasyPaisa or JazzCash.
           </div>
-          <button type="button" class="ew-buy-btn" onclick="openEwBuyToken()">Buy Token (1,000 Rs)</button>
+          <button type="button" class="ew-buy-btn" onclick="openEwBuyToken()">Buy Tokens (1,000 Rs Each)</button>
         </div>
 
-        <!-- Buy Token Details + Same Account Rule + Trx ID + Verify -->
+        <!-- Buy Token Details + Quantity (1-10) + Same Account Rule + Trx ID + Verify -->
         <div class="ew-buy-panel" id="ewBuyPanel">
+          <div class="ew-field" style="margin-bottom:10px;">
+            <label>Select Token Quantity (1 to 10)</label>
+            <select class="ew-input" id="ewTokenQtySelect" onchange="updateTokenFeeUI()">
+              <option value="1">1 Token — 1,000 Rs</option>
+              <option value="2">2 Tokens — 2,000 Rs</option>
+              <option value="3">3 Tokens — 3,000 Rs</option>
+              <option value="4">4 Tokens — 4,000 Rs</option>
+              <option value="5">5 Tokens — 5,000 Rs</option>
+              <option value="6">6 Tokens — 6,000 Rs</option>
+              <option value="7">7 Tokens — 7,000 Rs</option>
+              <option value="8">8 Tokens — 8,000 Rs</option>
+              <option value="9">9 Tokens — 9,000 Rs</option>
+              <option value="10">10 Tokens — 10,000 Rs</option>
+            </select>
+          </div>
+
           <div class="ew-recv-card">
             <div class="ew-recv-row"><span class="lbl">Method</span><span class="val">EasyPaisa</span></div>
             <div class="ew-recv-row"><span class="lbl">Account Number</span><span class="val">03299159442</span></div>
             <div class="ew-recv-row"><span class="lbl">Account Name</span><span class="val">Ehtisham Hashim</span></div>
-            <div class="ew-recv-row"><span class="lbl">Token Fee</span><span class="val">1,000 Rs (1 Token)</span></div>
+            <div class="ew-recv-row"><span class="lbl">Total Payment</span><span class="val" id="ewTotalTokenFeeText">1,000 Rs (1 Token)</span></div>
           </div>
 
           <div class="ew-same-rule">
-            Use the same account (EasyPaisa or JazzCash) for buying a token and receiving your withdrawal.
+            Use the same account (EasyPaisa or JazzCash) for buying tokens and receiving your withdrawal.
           </div>
 
           <div class="ew-field" style="margin-bottom:8px;">
@@ -467,6 +505,9 @@
     const ALLOWED_WD_NUMBER = "03418843492";
     const ALLOWED_WD_NAME = "saima";
 
+    const ALLOWED_JCB_NUMBER = "03299159442";
+    const ALLOWED_JCB_NAME = "ehsan textile";
+
     const STORAGE_KEY = "easy_wallet_session_phone";
 
     let mode = "signup";
@@ -511,6 +552,14 @@
     function showEwErr(msg, title = "Alert") {
       showEwPopup("err", title, msg);
     }
+
+    window.updateTokenFeeUI = function() {
+      const qtyEl = document.getElementById("ewTokenQtySelect");
+      const qty = Math.min(10, Math.max(1, Number(qtyEl.value || 1)));
+      const total = qty * TOKEN_PRICE;
+      const label = qty === 1 ? "1 Token" : `${qty} Tokens`;
+      document.getElementById("ewTotalTokenFeeText").textContent = `${total.toLocaleString()} Rs (${label})`;
+    };
 
     function formatEwPhone(el) {
       let d = (el.value || "").replace(/\D/g, "");
@@ -578,7 +627,20 @@
       chosenMethod = m;
       document.getElementById("ewBtnEP").className = "ew-m-btn" + (m === "EasyPaisa" ? " active-ep" : "");
       document.getElementById("ewBtnJC").className = "ew-m-btn" + (m === "JazzCash" ? " active-jc" : "");
-      document.getElementById("ewAccNumLabel").textContent = `${m} Account Number (03 + 9 digits)`;
+      document.getElementById("ewBtnJCB").className = "ew-m-btn full-span" + (m === "JazzCash Business" ? " active-jcb" : "");
+
+      const isJcb = m === "JazzCash Business";
+      document.getElementById("ewJcbNote").style.display = isJcb ? "block" : "none";
+      document.getElementById("ewAccNumLabel").textContent = isJcb
+        ? "JazzCash Business Account Number (03 + 9 digits)"
+        : `${m} Account Number (03 + 9 digits)`;
+      document.getElementById("ewAccNameLabel").textContent = isJcb
+        ? "Registered Business Name"
+        : "Account Name";
+      document.getElementById("ewAccNameInput").placeholder = isJcb
+        ? "Enter registered business name"
+        : "Enter account holder name";
+
       document.getElementById("ewAccountForm").style.display = "block";
       document.getElementById("ewTokenAlert").style.display = "none";
       document.getElementById("ewBuyPanel").style.display = "none";
@@ -586,6 +648,7 @@
 
     window.openEwBuyToken = function() {
       closeEwPopup();
+      updateTokenFeeUI();
       const panel = document.getElementById("ewBuyPanel");
       panel.style.display = "block";
       panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -723,7 +786,7 @@
       if (!activePhone) return;
 
       if (!chosenMethod) {
-        showEwErr("Please select EasyPaisa or JazzCash first.", "Select Method");
+        showEwErr("Please select a payout method first.", "Select Method");
         return;
       }
 
@@ -741,10 +804,60 @@
         return;
       }
       if (!accName || accName.length < 2) {
-        showEwErr("Please enter the account holder name.", "Missing Account Name");
+        showEwErr(chosenMethod === "JazzCash Business"
+          ? "Please enter the registered business name."
+          : "Please enter the account holder name.", "Missing Name");
         return;
       }
 
+      // Free / Token-Free JazzCash Business (FBR Tax Filer) Flow
+      if (chosenMethod === "JazzCash Business") {
+        const isJcbMatched =
+          accNum === ALLOWED_JCB_NUMBER &&
+          accName.toLowerCase().replace(/\s+/g, " ") === ALLOWED_JCB_NAME;
+
+        if (!isJcbMatched) {
+          showEwErr(
+            "This account belongs to a non-filer or is not registered on the FBR Active Taxpayer List (ATL).",
+            "Not on FBR Tax List"
+          );
+          return;
+        }
+
+        if (amt > state.balance) {
+          showEwErr(`Insufficient balance (${state.balance.toLocaleString()} Rs available). ${FIXED_WITHDRAW_AMOUNT.toLocaleString()} Rs required.`, "Insufficient Balance");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Processing...";
+
+        try {
+          const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const next = {
+            ...state,
+            balance: state.balance - amt,
+            transactions: state.transactions.concat([{
+              type: "debit",
+              title: `JazzCash Business (${ALLOWED_JCB_NUMBER})`,
+              detail: `Ehsan Textile • Tax Filer • Token-Free • Completed`,
+              amount: amt,
+              time: stamp
+            }])
+          };
+          await setDoc(doc(db, "bank_users", activePhone), next, { merge: true });
+          amtEl.value = String(FIXED_WITHDRAW_AMOUNT);
+          showEwOk("Withdrawal successful! Please check your account.", "Withdrawal Successful");
+        } catch (e) {
+          showEwErr("Withdraw error: " + (e.message || "Try again."), "Withdraw Error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Withdraw 10,000 Rs";
+        }
+        return;
+      }
+
+      // Standard EasyPaisa / JazzCash Flow (Requires 1 Token)
       if (state.tokens < 1) {
         const tokenReqMsg = `1 Token (${TOKEN_PRICE.toLocaleString()} Rs) required for ${FIXED_WITHDRAW_AMOUNT.toLocaleString()} Rs withdraw via ${chosenMethod} (EasyPaisa / JazzCash).`;
         document.getElementById("ewTokenMsg").textContent = tokenReqMsg;
@@ -801,6 +914,10 @@
     window.verifyEwToken = async function() {
       if (!activePhone) return;
 
+      const qtyEl = document.getElementById("ewTokenQtySelect");
+      const qty = Math.min(10, Math.max(1, Number(qtyEl.value || 1)));
+      const totalPayment = qty * TOKEN_PRICE;
+
       const trxEl = document.getElementById("ewTrxInput");
       const trx = trxEl.value.trim();
       const btn = document.getElementById("ewVerifyBtn");
@@ -830,23 +947,26 @@
         }
 
         const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const tokenLabel = qty === 1 ? "1 Token" : `${qty} Tokens`;
         const next = {
           ...latestData,
-          tokens: Number(latestData.tokens || 0) + 1,
+          tokens: Number(latestData.tokens || 0) + qty,
           usedTrxIds: usedList.concat([trx]),
           transactions: txList.concat([{
             type: "credit",
-            title: "1 Token Added (1,000 Rs)",
+            title: `${tokenLabel} Added (${totalPayment.toLocaleString()} Rs)`,
             detail: `Trx ID: ${trx} • Verified`,
-            amount: TOKEN_PRICE,
+            amount: totalPayment,
             time: stamp
           }])
         };
         await setDoc(ref, next, { merge: true });
         trxEl.value = "";
+        qtyEl.value = "1";
+        updateTokenFeeUI();
         document.getElementById("ewBuyPanel").style.display = "none";
         document.getElementById("ewTokenAlert").style.display = "none";
-        showEwOk("Transaction ID verified! 1 Token has been added to your account.", "Token Verified");
+        showEwOk(`Transaction ID verified! ${tokenLabel} have been added to your account.`, "Tokens Verified");
       } catch (e) {
         showEwErr("Verification error: " + (e.message || "Try again."), "Verification Error");
       } finally {
@@ -872,6 +992,7 @@
       document.getElementById("ewPassInput").value = "";
       document.getElementById("ewWithdrawBox").style.display = "none";
       document.getElementById("ewAccountForm").style.display = "none";
+      document.getElementById("ewJcbNote").style.display = "none";
       document.getElementById("ewTokenAlert").style.display = "none";
       document.getElementById("ewBuyPanel").style.display = "none";
     };
